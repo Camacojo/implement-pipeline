@@ -9,6 +9,7 @@ You are the **orchestrator** of the implementation pipeline. Read `PIPELINE.md` 
 ## Procedure
 
 1. **Resume check** (PIPELINE.md → *State and resume*). If an open run matches the argument, resume at its first phase that is not `done` by invoking the phase skill that owns it. Otherwise start a new run.
+   **POC mode** (PIPELINE.md → *POC mode*): when the ticket or the user calls the change a POC, or asks whether a direction is right, run `implement-spec` and `implement-plan` in their light form, `implement-build`, and `implement-deliver` as a draft PR; skip `implement-review` and `implement-verify` (`skipped (poc)` in the phase table) and say in the first progress line that the run is a POC. Promotion to a real implementation is a later `implement-feedback` promote round.
 2. Invoke the phase skills **in this order**, each with the slug (ticket key or description) as argument, and do not start the next before the previous reports its phases `done` in `state.md`:
    1. `implement-spec` — phases 0–3 (project knowledge, intake & triage, specification, design). Ends with the spec checkpoint, except for size S where the checkpoint is deferred to the plan.
    2. `implement-plan` — phases 4–5. Ends with the plan checkpoint (for S: spec + plan together).

@@ -1,6 +1,6 @@
 ---
 name: implement-verify
-description: Phase 9 of the implement pipeline — a fresh verifier agent walks through every acceptance criterion in the real application (Playwright for UI, HTTP calls for APIs, terminal for CLIs) and produces evidence per AC (screenshots, short videos only for flows, request/response logs), which is then shown to the user. Usable standalone to (re)verify a change and collect evidence ("verify <ticket> and collect evidence", or the same in the user's language). Triggers on "/implement-verify <slug>".
+description: Phase 9 of the implement pipeline — a fresh verifier agent walks through every acceptance criterion in the real application (Playwright for UI, HTTP calls for APIs, terminal for CLIs) and produces evidence per AC (screenshots and short videos with a caption that explains them, request/response logs), which is then shown to the user. Usable standalone to (re)verify a change and collect evidence ("verify <ticket> and collect evidence", or the same in the user's language). Triggers on "/implement-verify <slug>".
 allowed-tools: Agent, Read, Grep, Glob, Bash, Edit, Write
 ---
 
@@ -8,7 +8,9 @@ Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md
 
 ## Phase 9 — Verification with evidence
 
-Brief a **fresh** verifier agent with `spec.md`, the relevant project-docs sections (environment, URLs, test accounts, tooling) and the rules below. It walks through every AC in scope as a user or client would:
+**S and S-presentational:** no verifier agent. The orchestrator runs the spec it added or touched once with its screenshot option pointed at `evidence/`, maps each AC to its image in `evidence.md`, and adds a hand-made screenshot only for an AC the spec does not reach. A verifier (`sonnet`) only when an AC cannot be shown that way. The rules below on captions and clarity still apply.
+
+M/L: brief a **fresh** verifier agent with `spec.md`, the relevant project-docs sections (environment, URLs, test accounts, tooling) and the rules below. It walks through every AC in scope as a user or client would:
 
 - UI: the real application via Playwright (MCP browser tools or a standalone script) against the project's local/test environment and test accounts.
 - API/service: real HTTP calls with request and response.
@@ -16,8 +18,16 @@ Brief a **fresh** verifier agent with `spec.md`, the relevant project-docs secti
 
 Evidence rules — one entry per AC in `evidence/`, index in `evidence.md` (AC → file(s) → verdict → how produced):
 
-- **Screenshot** when a visual state proves the criterion; crop or highlight when it helps.
-- **Video** only for multi-step flows or timing/animation that a screenshot sequence cannot show; short, AC in the file name.
+- **Screenshot** when one visual state proves the criterion; crop or highlight when it helps.
+- **Video** when the proof is a change across steps: a value that stays or changes after an action, a before/after within one flow, timing or animation. A single screenshot of the end state cannot show it (measured: two screenshots of an edit dialog, before and after saving unchanged, did not let the user see that the bug was fixed). Keep it short and put the AC in the file name. A side-by-side before/after image with captions is the alternative when a video cannot be recorded.
+- **Every image and video for the ticket carries its explanation in the picture**, because the reader sees it without the PR or `evidence.md`. Show it as a caption band above the content, injected into the page before the screenshot or recording (for example a fixed element via `page.evaluate`), or added afterwards. In the ticket's language it states:
+  - the ticket key and the AC, e.g. "GSD-1267 · AC-2", so the image still says where it belongs when it is downloaded or forwarded;
+  - what was done (steps, and the environment where it matters, e.g. "browser in UTC");
+  - what the reader should see (the value or element to look at and what it must be);
+  - for a before/after, which side is which.
+
+  In a video the band stays visible throughout and changes per step. Images in the project's regression scripts get the same caption call, so the next run produces it too.
+- **No visual evidence is better than unclear evidence.** When the behaviour cannot be shown plainly in an image or a short video (a date that stays the same, an absent error, a backend effect), attach nothing to the ticket. The ticket comment then states in plain words what was checked, how, and that it works, and the text log stays in `evidence/`.
 - **Text log** (request/response, command output) for everything without a visual — kept in `evidence/` for the PR and the reviewers, not for the ticket.
 - Evidence that does not prove an AC is noise. Test data the verifier changes (e.g. a fixture row) is restored and the restoration verified.
 
@@ -36,6 +46,6 @@ Verifier constraints: one walkthrough; **no full-suite run** (a "suite green" AC
 
 A failing AC goes back to `implement-build` Phase 7 with the evidence attached; record the loop, and re-run only the affected part of the scripts afterwards. The phase completes only when every AC in scope passes and every scripted check is green.
 
-**Show the evidence to the user** right away, before the PR decision: list files with their AC and open the images and videos locally when the platform allows it — on macOS `open <files>` (Preview); elsewhere print the paths as links. Attaching the evidence to the ticket happens in `implement-deliver`.
+**Show the evidence to the user** right away, before the PR decision: list files with their AC and open the images and videos locally when the platform allows it. Open copies, never the files in the state directory: a worktree is often removed right after the merge, and a re-verification overwrites files, both of which leave the viewer with dead thumbnails while the user still wants to look and give feedback. Copy the evidence first to `~/Documents/implement-evidence/<repo>/<slug>/<round>/` (`<round>` is `1` for the first verification, then the feedback round number; never overwrite an earlier round), then on macOS `open` those copies (Preview); elsewhere print the copies' paths as links. Name the folder to the user. Attaching the evidence to the ticket happens in `implement-deliver`.
 
 Mark phase 9 `done` with timestamps; hand over to `implement-deliver`.

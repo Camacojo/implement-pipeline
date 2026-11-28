@@ -14,8 +14,30 @@ All notable changes to the implement pipeline are recorded here. The format foll
   A change that pushes a file over the limit, or adds a block to a file already over it, is blocking. The
   plan, the plan review, the briefs and Phase 0 carry the same two rules (PIPELINE.md → *Best practices and
   file size*).
+- Ticket evidence explains itself: every image and video carries a caption band. It states the ticket key and the AC, what was
+  done and what the reader should see. A change across steps (such as "stays the same after saving") is
+  shown with a short video or a captioned before/after, not with a single screenshot. When the behaviour
+  cannot be shown plainly, nothing is attached and the ticket comment says in words what was checked.
+- POC mode: a run the user calls a POC gets a light spec and plan, skips review and verification, and is
+  delivered as a draft PR titled `POC: …`. A promote round in implement-feedback turns it into the real
+  implementation.
+- Try-out loop in implement-feedback: feedback the user judges by trying it is built item by item and served
+  on the line's port at once; review, the full gates, verification and delivery run once, when the user says
+  the state is good.
+- Size class S-presentational (styles, markup, copy, constants): no reviewer agent, the orchestrator's
+  self-check is the review.
+- Ground rule 16: keep output out of the context (gate output to files, only touched specs while building,
+  rebase before the gates, files read in ranges), since a run's cost is mostly cache re-reads.
+- The pipeline's own agent types `implement-builder`, `implement-reviewer` and `implement-verifier`, with
+  smaller tool sets and start contexts than `general-purpose`.
 
 ### Changed
+- Size S: the orchestrator builds and takes the evidence itself, without a dev or verifier agent. Its review
+  is one `sonnet` reviewer in one round; the orchestrator checks the fixes. The strongest model reviews only
+  changes to the data contract, security or concurrency.
+- Triage picks the smallest size class that fits; explorers and the designer run on `sonnet`.
+- Evidence is opened from copies in `~/Documents/implement-evidence/<repo>/<slug>/<round>/`, so the user can
+  still look at it after the worktree is removed or the evidence is re-taken.
 - Regression-script checks: a UI check against an element the change adds is written with the code, not
   tests-first. The plan review treats a wrong test mode as blocking.
 - A pending red run no longer holds developers: they work in a worktree while the shared stack has to stay

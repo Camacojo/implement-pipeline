@@ -1,6 +1,6 @@
 ---
 name: implement-feedback
-description: Process feedback on a PR or on test results for a change delivered with the implement pipeline — collects review comments from the PR, ticket comments and the user's own remarks, classifies each item (defect, requirement change, question, out of scope), gets the user's decision, then runs the delta through implement-build, implement-review, implement-verify and implement-deliver (update mode) on the same state directory as a new round. Triggers on "process the feedback on <PR/ticket>", "/implement-feedback <slug | ticket | PR url> [feedback text]" and their equivalents in the user's language.
+description: Process feedback on a PR or on test results for a change delivered with the implement pipeline — collects review comments from the PR, ticket comments and the user's own remarks, classifies each item (defect, requirement change, question, out of scope), gets the user's decision, then runs the delta through implement-build, implement-review, implement-verify and implement-deliver (update mode) on the same state directory as a new round; feedback the user judges by trying it (interaction, a POC) goes through a try-out loop first, each item served on the line's port as soon as it is built, with review, gates and delivery once at the end; a POC skips those entirely until a promote round turns it into the implementation. Triggers on "process the feedback on <PR/ticket>", "/implement-feedback <slug | ticket | PR url> [feedback text]" and their equivalents in the user's language.
 allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
@@ -21,6 +21,28 @@ Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md
    - **Question / discussion** — no code; draft the answer.
    - **Out of scope** — draft a follow-up ticket summary.
 4. **Checkpoint.** When the only source is the user's own instruction in the invocation and its classification is unambiguous (one item, clearly a defect or a concrete requirement change), do not ask: state the classification, the affected ACs and the size class in one message and proceed; the same applies to the PR-update decision at the end of such a round (the instruction implies delivery to the open PR). In every other case present the table: item, quote, classification, proposed decision, and for questions the draft answers. The user confirms or reclassifies. Record decisions with timestamps in `feedback.md` and `state.md`. Requirement changes that alter the plan's interface contracts get their plan delta written before proceeding (orchestrator for S-sized deltas, `implement-plan` Phase 4 for larger ones).
+
+## Try-out loop (before the delta run)
+
+A feedback round on behaviour the user judges by trying it — interaction, motion, feel, a proof of concept, anything the user is looking at in a browser while giving feedback — does not go through review, verification and delivery per item. Measured: a POC round that carried every item through the full cycle gave the user the first tryable state after an hour, and the next five items were already waiting; that is the opposite of steering. Enter the loop when the user asks to try things as they land, when the run is a POC, or when the items are about interaction or appearance in a UI the user can reach locally; say so in one line and record it in `state.md`.
+
+1. **Serve the branch.** Start (or keep) the project's server on the line's own port from the working copy, so a rebuild is what the user sees (`PIPELINE.md` → *Environment*, rebuild awareness). Name the URL once.
+2. **Build item by item.** Each item is built in its own small step (the orchestrator itself for XS, otherwise one developer with one item per brief); the step ends when the item's own unit tests are green and the bundle is rebuilt — not when the suite, the review or the verifier is done. Then report one line: `Item F-n is on <url>: <what to try, where>`. Items that arrive while a step runs are queued, not merged into the running brief.
+3. **Take the next feedback.** The user tries, and new items come in the same way (intake steps 2–3, no checkpoint table). Classification is stated, not asked. A question the build raises (direction of a gesture, a threshold, which blocks take part) goes to the user at once, in one AskUserQuestion, with the orchestrator's default already built so the user judges the result rather than the description.
+4. **Close the loop when the user says the state is good** (or asks for the PR). Only then: one review of the whole round's diff, one full gate run, one verification of the affected ACs, one delivery. The round section of the PR lists the items in the order they landed.
+
+While the loop is open, no full suite, no reviewer and no verifier are started; a run that was already started finishes but is not repeated. The timing table of the round records the loop as one phase with the number of items and the time from each item's arrival to its `is on` line.
+
+**On a POC** (`mode: poc` in `state.md`, PIPELINE.md → *POC mode*) the loop is the whole round: when the user says the state is good, commit and push, refresh the PR body (round section in landing order, decisions taken, the opening line that the POC is unreviewed and unverified, what promotion still needs) and keep the PR a draft. No review, no full suite, no verifier, no delta run. Unit tests of the touched DOM-free modules stay green per item; a red elsewhere is named, not fixed, unless it is the item's own doing.
+
+## Promote (a POC becomes the implementation)
+
+Triggered by the user's decision (`/implement-feedback <slug> promote` or the equivalent in words). One round over the whole branch, not per item:
+
+1. Complete `spec.md` (ACs for what the POC shows and what feedback changed) and `contracts.md`/`plan.md` (the interfaces the POC added), with one checkpoint for both; size the branch as a normal run.
+2. `implement-build` Phase 6 for the ACs whose interface now exists (tests-first, minimal set per AC), Phase 7 for what the tests expose; the fast gates.
+3. `implement-review` on the full diff against the base branch, exported as `diff-promote.patch`; `implement-verify` for every AC after the gates.
+4. `implement-deliver` in update mode: title without `POC:`, body in the normal form, the PR taken out of draft (`gh pr ready`), ticket evidence per AC.
 
 ## Delta run
 
