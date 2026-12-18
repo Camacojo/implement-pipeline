@@ -29,4 +29,4 @@ Per affected repository, in dependency order:
 7. **Ticket status:** move to the project's "PR ready" status (Phase 0 topic 8) only when CI is green and, when required, the code is approved. Update mode: leave the status unless the docs say otherwise.
 8. Write `pr.md` (URLs, CI status, ticket actions, round), mark every phase `done`, print the PR URL(s), the ticket link, the evidence locations and the per-phase timing table.
 
-Stop here. Merging, releasing and further ticket transitions happen only when the user asks (use the project's release skill if there is one).
+Stop here. Merging, releasing and further ticket transitions happen only when the user asks (use the project's release skill if there is one). After a merge, leave the worktree, the state dir and the local branch in place (PIPELINE.md ground rule 17).

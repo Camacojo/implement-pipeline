@@ -6,6 +6,8 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- A run's worktree, state dir and local branch stay after the merge (ground rule 17); the user removes
+  a finished run when they choose, in Paco with the cross on its Werkplaats card.
 - Assumptions and "leave as is" choices are visible at every checkpoint. A "leave as is" option states its
   consequence and comes with the option to make it consistent; the plan lists assumptions and deliberately
   unchanged behaviour as an item of its own, presented first at the plan checkpoint, and again in a block

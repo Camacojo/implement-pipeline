@@ -41,6 +41,7 @@ A phase skill can be invoked on its own (for example `/implement-review` on a co
     - **During the build, run only the specs that touch the change** (the new spec file, the affected unit tests). The full suites run only as the fast gates.
     - **Rebase before the gates, not after.** When the PR must sit on a fresh base, fetch and rebase right before the gate run, so the gates run once; a second full run after a rebase is needed only when the rebase brought in changes to files the change touches.
     - **Read files in ranges**: `grep -n` first, then `sed -n '<a>,<b>p'`; a whole file only when it is small or every line is needed.
+17. **The run's worktree and state dir stay after the merge.** No skill removes a worktree, its state dir (`.claude/implement/<slug>/`) or its local branch once the PR is merged; the run stays readable for the user and for tools that show it. The user removes a finished run when they choose (in Paco: the cross on its card in the Werkplaats, which removes the state dir, a worktree of its own and the merged local branch after a confirmation). Removing a worktree is only done when the user asks for it in so many words.
 
 ## Size classes (set in Phase 1, recorded in `state.md`)
 
