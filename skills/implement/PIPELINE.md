@@ -135,6 +135,8 @@ A package the planner expects to be larger gets `Time budget: <n> min` in its br
 node <directory of this file>/agent-watch.mjs <state dir> --wait
 ```
 
+When `node` is not found (exit 127), start it again with an absolute path: `zsh -lc 'command -v node'`, the newest `~/.nvm/versions/node/*/bin/node`, or `/opt/homebrew/bin/node`. When that fails too, say so in one line; a run without a watcher is reported, never silent.
+
 It exits — and so wakes the orchestrator — when a working agent passes its budget or twice its budget, or shows a new hard signal: sleep-loop polling, a command repeated or running for minutes, a tool timeout, environment errors (connection refused, page timeouts, Docker down), a compaction, an error streak. Each alert is reported once per agent and assignment (`.agent-watch.json` in the state directory); a second watcher for the same run exits at once. Without `--wait` it prints the current report. Not started when no agent runs (S runs the orchestrator builds itself).
 
 **On an alert** the orchestrator decides from the report, reading the agent's transcript tail (`tail -c 20000 <transcript>`) only when the report does not explain it:
@@ -156,7 +158,7 @@ The agents keep the building, testing and reviewing out of the orchestrator's co
 - **After a compaction the shortcut "the orchestrator built this area itself" is void.** Phase 2 then uses an `Explore` agent or reads signatures (`grep -n 'function\|public\|export'`) — never whole service files into the orchestrator's context. The same holds when resuming a run in a new session.
 - **Agent reports are 20 lines** (above); the orchestrator reads an agent's file only for the part it needs (`sed -n`), not whole.
 - **Hand the heavy phases to fresh agents once the context is large.** When the orchestrator built the change itself and its context passes about half the window, it briefs the review and the evidence to fresh agents (`sonnet` where the roster allows) instead of doing them in its own context; every later call of a full context costs that context again.
-- **Images are opened, not read.** Evidence screenshots go to the user with `open` on copies outside the worktree (`~/Documents/implement-evidence/<repo>/<slug>/<round>/`, see `implement-verify`), so they survive the line's cleanup; a `Read` of a PNG puts the image into the orchestrator's context for nothing.
+- **Images are shown, not read.** Evidence screenshots go to the user from copies outside the worktree (`~/Documents/implement-evidence/<repo>/<slug>/<round>/`, see `implement-verify`), so they survive the line's cleanup — in Paco through the werkplaats ticket (*Paco mode*), elsewhere with `open`; a `Read` of a PNG puts the image into the orchestrator's context for nothing.
 
 ## Environment
 
@@ -165,3 +167,16 @@ Start whatever the project docs need for tests and verification (containers, ser
 **One writer on a shared test backend.** The full test suite and a verifier walkthrough (or any agent that creates data in the test environment) never run at the same time: run the suite, then the verifier, or the other way round. A collision shows up as a flaky, unrelated failure that costs a rerun. The rule is about *runs*, not edits: an agent editing a script while another runs the suite is fine, so script fixes never hold up code gates or reviews.
 
 **Rebuild awareness.** When the project tests against a prebuilt bundle, every source change and every branch switch (mtimes) forces a rebuild; stay on the PR branch while a PR is open, batch source changes before rebuilding, and prefer the project's dev-server option for a single spec run when the docs offer one.
+
+## Paco mode
+
+When the session runs in Paco (the environment has Paco's side panel, e.g. the `mcp__paco-browser__*` tools), the user follows the run on a phone or in the side panel. On top of the rules above:
+
+- **Short messages in the user's language.** Every question, status line and final message is one to three lines, in the user's language, about what the user sees (what an administrator sees, what happens to the data), never about technique (endpoints, field names, status codes, queries, line counts): that belongs in `spec.md` and `plan.md`. The marker lines of ground rule 6 keep their prefix; the text after the dash is in the user's language. The final message names the result and the one thing to do; the details are in the werkplaats ticket.
+- **A question that is not material is an assumption** (ground rule 5), without asking: the wording of a message or label, an order, a default the user can change later.
+- **The werkplaats ticket is the page.** Paco shows the run's ticket in its werkplaats as a tab of the conversation by itself, from the state directory and the PR, with Satelles embedded or linked. The skills open no pages or tabs of their own for spec, plan, evidence or Satelles: a checkpoint is a short message plus the AskUserQuestion, and what there is to decide is in the ticket. A message may name the ticket's address, `http://localhost:8082/web/werkplaats/<ticket>`.
+- **Other pages go straight to the scratchpad.** A page that is not the ticket (a design mockup, a comparison) is written into the session's scratchpad (`/private/tmp/claude-501/…`), never into the state directory or a worktree: the side panel does not show those.
+- **No waiting in the turn.** CI checks and other waits are not polled inside the turn: start them in the background (`gh pr checks <n> --watch` with `run_in_background`) and end the turn; the notification wakes the orchestrator.
+- **An agent report counts once.** It arrives as a message and again as a notification: act on the first, skip the second, and pass it to the user only as one status line.
+- **Keep the orchestrator small.** A feedback round of size S or larger, and an XS round whose defect the orchestrator has not diagnosed yet, gives the reading and fixing to an `implement-builder` with `feedback.md` and the affected ACs; the orchestrator keeps the decisions, the gates and the review, and reads no whole source files. When its context is past about half the window or has compacted, the round starts in a new Paco conversation in the project's folder (`~/PhpstormProjects/paco/stem/nieuw_gesprek.py <specialist> --map <folder> "<ticket> · round <n>" -` with `/implement-feedback <slug>` on stdin); the state directory is its memory.
+- **The watcher needs an absolute path.** `node` is not on the PATH of a Paco session: start the watcher with `~/.nvm/versions/node/v24.17.0/bin/node` (*Watching agents*).

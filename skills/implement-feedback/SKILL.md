@@ -46,7 +46,7 @@ Triggered by the user's decision (`/implement-feedback <slug> promote` or the eq
 
 ## Delta run
 
-Scope for the phase skills is the set of ACs marked in `feedback.md` (defects → their AC; changes → the new/amended ACs). First size the delta (PIPELINE.md → *Size classes*) and record it in `state.md`.
+Scope for the phase skills is the set of ACs marked in `feedback.md` (defects → their AC; changes → the new/amended ACs). First size the delta (PIPELINE.md → *Size classes*) and record it in `state.md`. In Paco, who builds the delta and in which conversation the round runs follow PIPELINE.md → *Paco mode* (a builder, or a new conversation once the orchestrator's context is large).
 
 **XS express path** (delta touches ≤ 3 files and a few dozen lines with no interface change — or the orchestrator diagnosed the defect itself in this session and the change stays under about a hundred lines, PIPELINE.md → *Size classes*): the orchestrator does the build itself — strengthen or rewrite the affected tests (minimal set), run them red, apply the fix, run lint plus the affected test files, then the fast gates (including the minute-long API script) — then one fresh read-only reviewer (`implement-review` rules, patch by path, no built-in `code-review`) and, **after the gates have finished** (shared test backend), `implement-verify` in delta mode; the two may overlap with each other. Blocking findings: fix, gates again, re-verify the affected ACs. Then `implement-deliver` in update mode. Expected wall time in the order of ten minutes plus checkpoints.
 

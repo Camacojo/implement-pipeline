@@ -45,6 +45,12 @@ All notable changes to the implement pipeline are recorded here. The format foll
   smaller tool sets and start contexts than `general-purpose`.
 
 ### Changed
+- Paco mode (PIPELINE.md): short messages in the user's language about what the user sees, non-material
+  questions become assumptions, the werkplaats ticket instead of separate spec, plan, evidence and Satelles
+  pages, other pages straight into the scratchpad, no CI polling in the turn, agent reports handled once, and
+  feedback rounds through a builder or in a new conversation so the orchestrator's context stays small.
+- The agent watcher is restarted with an absolute `node` path when `node` is not on the PATH; a run without a
+  watcher is reported.
 - Evidence carries no caption band in the picture any more: the caption sits in `evidence.md` and next to the
   image wherever it is shown, and the file name holds the ticket key and the AC. One element is pointed out
   with a small speech bubble next to it. ACs, captions and callouts are in the user's language.
