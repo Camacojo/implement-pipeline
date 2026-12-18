@@ -14,6 +14,11 @@ All notable changes to the implement pipeline are recorded here. The format foll
   option that follows from it, before the planner starts.
 - The PR question comes prepared: local commits and the PR body are ready before it is asked. In Paco the plan
   checkpoint asks whether the PR may be created without a further question once everything is green.
+- Project setting `Human code approval: required | optional` (Phase 0, workflow). With `required` the PR
+  opens as a draft, the user reviews it in Satelles (or on the platform) from the findings of `review.md`
+  listed with their resolution in the PR body, and only an approval on the current head commit releases the
+  other reviewers and the ticket status. On GitHub a Satelles review with the verdict *Comment* counts, since
+  GitHub refuses an approval of one's own PR.
 - Reviewers check two things explicitly in every review (Part A0):
   - best practices for code and tests, including the regression and verification scripts, unless the
     project docs say otherwise;
@@ -40,6 +45,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   smaller tool sets and start contexts than `general-purpose`.
 
 ### Changed
+- A change that skips existing audit, logging, events or listeners is a blocking review finding, and its fix
+  restores the old behaviour completely. A new write path next to one that logs counts as a logging change
+  for the decision to run the built-in `code-review` skill.
 - Size S: the orchestrator builds and takes the evidence itself, without a dev or verifier agent. Its review
   is one `sonnet` reviewer in one round; the orchestrator checks the fixes. The strongest model reviews only
   changes to the data contract, security or concurrency.
