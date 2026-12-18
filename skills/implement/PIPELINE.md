@@ -76,7 +76,7 @@ State directory: `<project root>/.claude/implement/<slug>/`, `<slug>` = ticket k
 | `plan.md` | Phase 4/5 | Files to change, work packages, risks and edge cases, rollout, verification approach. Prose for humans; it never restates a contract |
 | `tests.md` | Phase 6 | AC→test mapping, proof that each test fails on its assertion, justified setup changes |
 | `review.md` | Phase 8 | Findings, blocking/non-blocking, resolution, rounds |
-| `evidence/` + `evidence.md` | Phase 9 | Screenshots, videos, logs; index AC → file → verdict → how produced |
+| `evidence/` + `evidence.md` | Phase 9 | Screenshots, videos, logs; index AC → file → caption → verdict → how produced |
 | `pr.md` | Phase 11 | PR/MR URLs, sibling links, ticket actions, timing table |
 | `feedback.md` | feedback rounds | Feedback items `F-n` with source, classification, decision, resolution |
 

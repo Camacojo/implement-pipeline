@@ -45,6 +45,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   smaller tool sets and start contexts than `general-purpose`.
 
 ### Changed
+- Evidence carries no caption band in the picture any more: the caption sits in `evidence.md` and next to the
+  image wherever it is shown, and the file name holds the ticket key and the AC. One element is pointed out
+  with a small speech bubble next to it. ACs, captions and callouts are in the user's language.
 - A change that skips existing audit, logging, events or listeners is a blocking review finding, and its fix
   restores the old behaviour completely. A new write path next to one that logs counts as a logging change
   for the decision to run the built-in `code-review` skill.

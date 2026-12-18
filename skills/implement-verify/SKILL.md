@@ -16,17 +16,18 @@ M/L: brief a **fresh** verifier agent with `spec.md`, the relevant project-docs 
 - API/service: real HTTP calls with request and response.
 - CLI/batch/other: run it and capture the output.
 
-Evidence rules — one entry per AC in `evidence/`, index in `evidence.md` (AC → file(s) → verdict → how produced):
+Evidence rules — one entry per AC in `evidence/`, index in `evidence.md` (AC → file(s) → caption → verdict → how produced):
 
-- **Screenshot** when one visual state proves the criterion; crop or highlight when it helps.
-- **Video** when the proof is a change across steps: a value that stays or changes after an action, a before/after within one flow, timing or animation. A single screenshot of the end state cannot show it (measured: two screenshots of an edit dialog, before and after saving unchanged, did not let the user see that the bug was fixed). Keep it short and put the AC in the file name. A side-by-side before/after image with captions is the alternative when a video cannot be recorded.
-- **Every image and video for the ticket carries its explanation in the picture**, because the reader sees it without the PR or `evidence.md`. Show it as a caption band above the content, injected into the page before the screenshot or recording (for example a fixed element via `page.evaluate`), or added afterwards. In the ticket's language it states:
-  - the ticket key and the AC, e.g. "GSD-1267 · AC-2", so the image still says where it belongs when it is downloaded or forwarded;
+- **Screenshot** when one visual state proves the criterion; crop when it helps.
+- **Video** when the proof is a change across steps: a value that stays or changes after an action, a before/after within one flow, timing or animation. A single screenshot of the end state cannot show it (measured: two screenshots of an edit dialog, before and after saving unchanged, did not let the user see that the bug was fixed). Keep it short and put the AC in the file name. A side-by-side before/after image, each side labelled "before" or "after", is the alternative when a video cannot be recorded.
+- **The explanation goes next to the picture, not into it.** No title or caption band in the image: every viewer of the evidence (the side panel, the PR, the ticket comment) shows the caption next to it, and a band only repeats it and covers the page. Every image and video gets its caption in `evidence.md`, and its file name carries the ticket key and the AC (`gsd-1267-ac2-<what>.png`), so a downloaded or forwarded file still says where it belongs. The caption states:
   - what was done (steps, and the environment where it matters, e.g. "browser in UTC");
   - what the reader should see (the value or element to look at and what it must be);
   - for a before/after, which side is which.
 
-  In a video the band stays visible throughout and changes per step. Images in the project's regression scripts get the same caption call, so the next run produces it too.
+  A project whose docs ask for the explanation inside the picture keeps a caption band.
+- **Point with a callout.** When the reader has to look at one element, put a small speech bubble next to it, a few words long ("stays 14:00"), with its tail on the element: injected before the screenshot or recording (an absolutely positioned element placed from the target's bounding box via `page.evaluate`) and removed afterwards. In a video the bubble moves with the step. Images in the project's regression scripts get the same callout call, so the next run produces it too.
+- **Language.** Captions and callouts are in the user's language (the language the user writes in) unless the project docs name another; the ticket comment that carries them follows the ticket's language.
 - **No visual evidence is better than unclear evidence.** When the behaviour cannot be shown plainly in an image or a short video (a date that stays the same, an absent error, a backend effect), attach nothing to the ticket. The ticket comment then states in plain words what was checked, how, and that it works, and the text log stays in `evidence/`.
 - **Text log** (request/response, command output) for everything without a visual — kept in `evidence/` for the PR and the reviewers, not for the ticket.
 - Evidence that does not prove an AC is noise. Test data the verifier changes (e.g. a fixture row) is restored and the restoration verified.
