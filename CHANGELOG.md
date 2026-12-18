@@ -6,6 +6,14 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Assumptions and "leave as is" choices are visible at every checkpoint. A "leave as is" option states its
+  consequence and comes with the option to make it consistent; the plan lists assumptions and deliberately
+  unchanged behaviour as an item of its own, presented first at the plan checkpoint, and again in a block
+  before the PR question and in the PR body.
+- A counter-question from the user at a spec question is answered in text first, and asked again with the
+  option that follows from it, before the planner starts.
+- The PR question comes prepared: local commits and the PR body are ready before it is asked. In Paco the plan
+  checkpoint asks whether the PR may be created without a further question once everything is green.
 - Reviewers check two things explicitly in every review (Part A0):
   - best practices for code and tests, including the regression and verification scripts, unless the
     project docs say otherwise;

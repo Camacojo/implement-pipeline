@@ -70,7 +70,7 @@ State directory: `<project root>/.claude/implement/<slug>/`, `<slug>` = ticket k
 | File | Written in | Purpose |
 |---|---|---|
 | `state.md` | every phase | Phase status (`todo` / `in-progress` / `done` / `skipped` + reason), start/end time per phase, agent durations, size, affected repos, branch names, round number, decisions with timestamps, open questions |
-| `spec.md` | Phase 2 | Intake, questions and answers, assumptions, acceptance criteria `AC-n`, out of scope, design reference |
+| `spec.md` | Phase 2 | Intake, questions and answers, assumptions, deliberately unchanged behaviour (with its consequence), acceptance criteria `AC-n`, out of scope, design reference |
 | `design.*` / `design.md` | Phase 3 | The design or a link, plus feedback rounds |
 | `contracts.md` | Phase 4/5 | **The only contract**: signatures with array shapes, request/response bodies, literal message strings, UI selectors, the AC→test mapping. Review findings are **applied in place**; never appended as an overriding section. Every agent reads this file, not the prose |
 | `plan.md` | Phase 4/5 | Files to change, work packages, risks and edge cases, rollout, verification approach. Prose for humans; it never restates a contract |
