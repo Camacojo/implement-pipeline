@@ -6,6 +6,13 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Satelles (optional, PIPELINE.md → *Satelles*): when Satelles is on the machine, the run writes what it already
+  knows in the schemas of Satelles' shared skills and records it with `satelles artefact`, so Satelles opens a
+  pipeline PR without Claude jobs of its own: the intent from the spec (`change-intent`), the planned files from
+  the planner (`plan-read`), a note and weight per changed file from the developers (`change-notes`). Intent and
+  notes are recorded after the local commits of Phase 10 (they are keyed on the diff), the plan after its
+  checkpoint; after the PR the projection starts in the background. New helper `skills/implement/satelles.sh`;
+  without Satelles nothing changes.
 - Paco mode: the run writes `Paco-gesprek: $PACO_GESPREK` in `state.md` at the start and opens its
   werkplaats ticket itself (`stem/toon --pagina`) at the start and at every checkpoint.
 - A run's worktree, state dir and local branch stay after the merge (ground rule 17); the user removes

@@ -32,7 +32,8 @@ For every topic that is missing or ambiguous: analyse code and history (linter c
 3. **Affected repositories.** One branch and one PR per repository; note dependency order (API before client).
 4. **Environment.** Start what tests and verification need, in the background (PIPELINE.md → *Environment*).
 5. **Ticket status.** Move the ticket to the project's "work started" status and apply the assignment rule; record it.
-6. **Size triage** S-presentational/S/M/L per PIPELINE.md, with a one-line justification in `state.md`. Pick the smallest class that fits: most acceptance-session findings (a colour, a width, a label, a tooltip text) are S-presentational, and the full M machinery for them costs several times the change.
+6. **Satelles.** Run the detection of PIPELINE.md → *Satelles* and record `Satelles: <dir>` or `Satelles: none` in `state.md`.
+7. **Size triage** S-presentational/S/M/L per PIPELINE.md, with a one-line justification in `state.md`. Pick the smallest class that fits: most acceptance-session findings (a colour, a width, a label, a tooltip text) are S-presentational, and the full M machinery for them costs several times the change.
 
 ## Phase 2 — Specification
 
@@ -42,7 +43,8 @@ For every topic that is missing or ambiguous: analyse code and history (linter c
    - **A counter-question is not an answer.** When the user answers with doubt or a question of their own ("but that never happens, does it?"), answer it first in text, in plain words, then ask again with the option that follows from it (often "drop it from scope") — before Phase 4 starts and before any planner is briefed. Never ask the same question again with only the options reworded.
 3. **Design needed?** Only for a new screen, interaction pattern or layout change; a field, column or button in an existing pattern is not. If needed and absent: ask the user to supply one or offer Phase 3.
 4. **Acceptance criteria.** `AC-1 … AC-n`, Given/When/Then, each independently testable: happy path, every error and edge case found, authorization cases, non-functional criteria where relevant. Explicit **Out of scope** list. The AC texts are written in the user's language (the language the user writes in) unless the project docs name another for specifications: the user reads them at the checkpoints and next to the evidence. Identifiers, contracts and test names keep the project's code language.
-5. **Checkpoint.** Present questions answered, assumptions and what stays deliberately unchanged (each with its consequence), ACs, out of scope, design decision. Wait for approval; record the approved version. **Size S:** do not stop here — `implement-plan` presents spec and plan together.
+5. **Intent for Satelles** (only with `Satelles: <dir>`): write `satelles/intent.json` from the spec (PIPELINE.md → *Satelles*), and update it when the checkpoint changes the spec. It is recorded in Phase 10.
+6. **Checkpoint.** Present questions answered, assumptions and what stays deliberately unchanged (each with its consequence), ACs, out of scope, design decision. Wait for approval; record the approved version. **Size S:** do not stop here — `implement-plan` presents spec and plan together.
 
 ## Phase 3 — Visual design (only when needed)
 
