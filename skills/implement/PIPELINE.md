@@ -19,7 +19,7 @@ A phase skill can be invoked on its own (for example `/implement-review` on a co
 
 ## Ground rules
 
-1. **Nothing project-specific lives in these skills.** Every convention (code style, language, branch names, PR format, test commands, review checklist, how to run the app, ticket statuses) comes from the project's agent docs: `CLAUDE.md` / `AGENTS.md` at the project root and in sub-projects, plus the files they link. Phase 0 guarantees those docs are complete. What future runs need goes into the project's docs, never into a skill.
+1. **Nothing project-specific lives in these skills.** Every convention (code style, language, branch names, PR format, test commands, review checklist, how to run the app, ticket statuses) comes from the project's agent docs: `CLAUDE.md` / `AGENTS.md` at the project root and in sub-projects, plus the files they link. Phase 0 guarantees those docs are complete. What future runs need goes into the project's docs, never into a skill. Tools the pipeline uses when the machine has them — the watcher (*Watching agents*), Satelles (*Satelles*) — are not project conventions: they live here, and a run without them works as before.
 2. **Documents are the hand-off mechanism.** Every agent starts fresh (no conversation context) and receives file paths: the spec, the plan, the project docs, its own brief. Everything a later phase or a resumed session needs is written to the state directory. Decisions the user makes in conversation are recorded there before moving on.
 3. **Reviewers are fresh and independent.** Plan reviewers and code reviewers never see the author's reasoning, only the artefacts. Builders (test author, developers) get the spec and the plan.
 4. **User checkpoints** — the user decides at exactly these points: the specification (end of Phase 2), the design (Phase 3), the plan (end of Phase 5), whether to open or update a PR (Phase 10), the code itself on the PR when the project docs say `Human code approval: required` (`implement-deliver` step 6), and in a feedback round the classification of the feedback. In a try-out loop (`implement-feedback`) the user's word that the state is good is the checkpoint that releases review, gates and delivery; until then every built item is served on the line's port at once. For size **S** the specification and the plan are presented together in one checkpoint. Code-review *findings* never go to the user; they are resolved between agents and listed in the PR. A *decision* a review surfaces (product, privacy, scope, operational trade-off) is different: it goes to the user immediately, in one AskUserQuestion asked while the fix round is already running, so the outcome lands in that same fix round instead of at the PR checkpoint.
@@ -80,6 +80,10 @@ State directory: `<project root>/.claude/implement/<slug>/`, `<slug>` = ticket k
 | `evidence/` + `evidence.md` | Phase 9 | Screenshots, videos, logs; index AC → file → caption → verdict → how produced |
 | `pr.md` | Phase 11 | PR/MR URLs, sibling links, ticket actions, timing table |
 | `feedback.md` | feedback rounds | Feedback items `F-n` with source, classification, decision, resolution |
+| `satelles/intent.json` | Phase 2, per-file assumptions added in 10 | Only with Satelles: the intent in the schema of Satelles' `change-intent` skill. Recorded per diff, key `d1-…` over merge base and head (*Satelles*) |
+| `satelles/plan.json` | Phase 4/5 | Only with Satelles: the planned files in the schema of `plan-read`. Recorded per run, key = docsHash of `plan.md`, `contracts.md`, `feedback.md` |
+| `satelles/notes-<WP>.json`, `satelles/notes.json` | Phase 7, merged in 10 | Only with Satelles: a note, weight and reason per changed file in the schema of `change-notes`. Recorded per file, key = path with old and new blob |
+| `satelles-artefacts.json` | written by the Satelles CLI | Only with Satelles: status, key, base, head, path, source and round of every recorded artefact; tools (the Werkplaats) read it |
 
 If the state directory sits inside a git repository and is not ignored, add `.claude/implement/` to `.git/info/exclude` unless the project docs say the state is committed.
 
@@ -169,6 +173,27 @@ Start whatever the project docs need for tests and verification (containers, ser
 
 **Rebuild awareness.** When the project tests against a prebuilt bundle, every source change and every branch switch (mtimes) forces a rebuild; stay on the PR branch while a PR is open, batch source changes before rebuilding, and prefer the project's dev-server option for a single spec run when the docs offer one.
 
+## Satelles
+
+[Satelles](https://github.com/Camacojo/satelles) shows a change on the architecture map of its project. When it is on the machine, the pipeline records what it already knows in Satelles' shared format, so Satelles opens a pipeline PR without deriving it with Claude jobs of its own. Satelles is a tool like the watcher: optional, never a project convention, never a reason for a run to stop.
+
+- **Detection** (Phase 1): `<directory of this file>/satelles.sh dir`. Exit 0 prints the checkout: write `Satelles: <dir>` in `state.md`. Exit 3 (not installed, a checkout without the `artefact` command, no node ≥ 24): write `Satelles: none` and skip every step below — no `satelles/` files, no calls, no message to the user. `satelles.sh` finds the checkout through `SATELLES_DIR` or a `satelles` on the PATH, and the server through `SATELLES_URL` (default `http://localhost:4600`).
+- **Formats.** Each file follows *Record mode* of the skill in `<Satelles>/skills/<skill>/SKILL.md` and validates against its `schema.json`; the texts are in the user's language, stamped with `--taal <code>`. The CLI and its refusals are in `<Satelles>/docs/artefacts.md`.
+- **What is written when** (state-table rows `satelles/…`):
+
+| Phase | Who | Writes | Recorded |
+|---|---|---|---|
+| 2 at the checkpoint | orchestrator | `satelles/intent.json` (`change-intent`): `intended` ≤ 20 words from the spec's goal, `changes` 3–5 points from the ACs, `assumptions` and `uncertainties` from the spec, `docs` the project docs of Phase 0 that are tracked in the repository at head (assumption and uncertainty paths too), `findings` only contradictions between ticket and docs | Phase 10, when there is a head |
+| 4 | planner (orchestrator for S) | `satelles/plan.json` (`plan-read`), next to `plan.md`: every file it names, with a literal quote from `plan.md` or `contracts.md` | after the plan checkpoint, again in Phase 10; not at all when the run has no `plan.md` |
+| 7 and every fix | developer (orchestrator for S) | `satelles/notes-<WP>.json` (`change-notes`, `symbols: []`): per changed file one line *what and why*, its weight and reason; the assumptions that belong to one file go to the report with their path | Phase 10 |
+| 10, after the local commits and the rebase | orchestrator | merges the notes into `satelles/notes.json`, writes a note for every diff path without one, adds the per-file assumptions to `intent.json` with their `path` | intent, notes, plan |
+| 11, after the push | orchestrator | — | intent and notes again when the head moved; projection in the background |
+
+- **Recording** (`satelles.sh artefact <kind> … --vastleggen <file> --run <state dir>`): intent and notes per repository with `--repo <repo> --base <the ref the PR targets: origin/<base branch>, in a stack the branch below> --head HEAD --taal <code>`; the plan with `plan --run <state dir> --vastleggen <state dir>/satelles/plan.json`. Intent before review, as Satelles requires. A feedback round `n` adds `--ronde <n + 1>` (the first delivery is round 1, and a record of the same diff with a round that is not higher keeps the stored one). The helper refuses a call without `--vastleggen`: a lookup that misses would make Satelles derive the artefact with Claude, which is what recording avoids.
+- **Exit 1** lists the reasons (a path not in the diff, a quote not in the documents, a diff path without a note): fix those entries once and record again; refused again, note it in `state.md` and go on. Exit 3 later in the run (Satelles gone) is the same as `Satelles: none` from then on.
+- **In the background:** after the plan is recorded, `satelles.sh plan-sentences <state dir>` (the server derives the sentence per block of the map); after the PR is opened or updated, `satelles.sh change <PR url>` with `run_in_background` (projects the PR and updates the head model, minutes). A server that does not answer is one line in `state.md`, never a retry loop.
+- **Several repositories:** one `satelles/<repo folder>/intent.json` and `notes.json` per repository; the plan stays one file for the run.
+
 ## Paco mode
 
 When the session runs in Paco (the environment has Paco's side panel, e.g. the `mcp__paco-browser__*` tools), the user follows the run on a phone or in the side panel. On top of the rules above:
@@ -181,4 +206,5 @@ When the session runs in Paco (the environment has Paco's side panel, e.g. the `
 - **No waiting in the turn.** CI checks and other waits are not polled inside the turn: start them in the background (`gh pr checks <n> --watch` with `run_in_background`) and end the turn; the notification wakes the orchestrator.
 - **An agent report counts once.** It arrives as a message and again as a notification: act on the first, skip the second, and pass it to the user only as one status line.
 - **Keep the orchestrator small.** A feedback round of size S or larger, and an XS round whose defect the orchestrator has not diagnosed yet, gives the reading and fixing to an `implement-builder` with `feedback.md` and the affected ACs; the orchestrator keeps the decisions, the gates and the review, and reads no whole source files. When its context is past about half the window or has compacted, the round starts in a new Paco conversation in the project's folder (`~/PhpstormProjects/paco/stem/nieuw_gesprek.py <specialist> --map <folder> "<ticket> · round <n>" -` with `/implement-feedback <slug>` on stdin); the state directory is its memory.
+- **Satelles lives in `~/PhpstormProjects/satelles`.** Call `satelles.sh` with `SATELLES_DIR=~/PhpstormProjects/satelles` (*Satelles*); its server is the one on port 4600.
 - **The watcher needs an absolute path.** `node` is not on the PATH of a Paco session: start the watcher with `~/.nvm/versions/node/v24.17.0/bin/node` (*Watching agents*).
