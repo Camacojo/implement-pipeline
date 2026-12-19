@@ -6,6 +6,8 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Paco mode: the run writes `Paco-gesprek: $PACO_GESPREK` in `state.md` at the start and opens its
+  werkplaats ticket itself (`stem/toon --pagina`) at the start and at every checkpoint.
 - A run's worktree, state dir and local branch stay after the merge (ground rule 17); the user removes
   a finished run when they choose, in Paco with the cross on its Werkplaats card.
 - Assumptions and "leave as is" choices are visible at every checkpoint. A "leave as is" option states its
