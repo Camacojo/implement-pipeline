@@ -6,6 +6,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Satelles reviewer (PIPELINE.md → *Satelles*): with Satelles on the machine, Phase 8 runs Satelles' own
+  review (`change-review`, `opus`) next to the checklist reviewer, fixes its findings before the PR and records
+  the review with `resolved` marks, so Satelles shows it at once instead of reviewing the PR again after it opens.
 - Satelles (optional, PIPELINE.md → *Satelles*): when Satelles is on the machine, the run writes what it already
   knows in the schemas of Satelles' shared skills and records it with `satelles artefact`, so Satelles opens a
   pipeline PR without Claude jobs of its own: the intent from the spec (`change-intent`), the planned files from
