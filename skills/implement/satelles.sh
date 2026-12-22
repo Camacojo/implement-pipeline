@@ -4,8 +4,10 @@
 #
 #   satelles.sh dir                              print the Satelles checkout
 #   satelles.sh artefact <kind> <options…>       run `satelles artefact … --vastleggen <file>` (docs/artefacts.md of Satelles)
+#   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
-#   satelles.sh review <review.json> <options…>  record the pipeline's review file (review-artefact.mjs record, then artefact review)
+#   satelles.sh review <review.json> <options…> [--maat <size>]  record the pipeline's review file (review-artefact.mjs record,
+#                                                then artefact review); the size lets Satelles start its second opinion at M and L
 #   satelles.sh review-md <review.json>          print review.md as a view of the review file
 #   satelles.sh feedback <PR/MR url> [review.json] [--sinds <date>]  the user's judgments and comments in Satelles on that change
 #   satelles.sh change <PR/MR url>               project the PR and update the head model (minutes; run in background)
@@ -67,7 +69,15 @@ case "$cmd" in
     echo "$DIR"
     ;;
   artefact)
-    [ "${1:-}" = review ] && { echo "satelles: record the review with satelles.sh review <review.json> …" >&2; exit 2; }
+    if [ "${1:-}" = review ]; then
+      # Only Codex's second opinion: it reads the stored review and records nothing.
+      case " $* " in
+        *" --motor codex "* | *" --motor=codex "* | *" --engine codex "* | *" --engine=codex "*)
+          exec "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact "$@" ;;
+      esac
+      echo "satelles: record the review with satelles.sh review <review.json> …" >&2
+      exit 2
+    fi
     # Without a file to record, Satelles would derive the artefact with its own Claude jobs.
     case " $* " in
       *" --vastleggen "* | *" --vastleggen="* | *" --record "* | *" --record="*) ;;
@@ -90,15 +100,41 @@ case "$cmd" in
     out="$(dirname "$in")/review.record.json"
     repo=.
     head=HEAD
-    prev=
-    for a in "$@"; do
-      case $prev in --repo) repo=$a ;; --head) head=$a ;; esac
-      case $a in --repo=*) repo=${a#--repo=} ;; --head=*) head=${a#--head=} ;; esac
-      prev=$a
+    size=
+    args=()
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --maat | --size) [ $# -ge 2 ] || { echo "satelles: $1 needs a value" >&2; exit 2; }; size=$2; shift 2; continue ;;
+        --maat=* | --size=*) size=${1#*=}; shift; continue ;;
+        --repo) repo=${2:-} ;; --head) head=${2:-} ;;
+        --repo=*) repo=${1#--repo=} ;; --head=*) head=${1#--head=} ;;
+      esac
+      args+=("$1")
+      shift
     done
+    # The triage's S-presentational and a feedback round's XS are S to Satelles.
+    case $size in
+      '') ;;
+      [Mm]) size=M ;;
+      [Ll]) size=L ;;
+      [Ss] | [Ss]-* | [Xx][Ss]*) size=S ;;
+      *) echo "satelles: unknown size $size: S, M or L" >&2; exit 2 ;;
+    esac
     sha=$(git -C "$repo" rev-parse --verify "$head^{commit}" 2>/dev/null) || { echo "satelles: $head is no commit in $repo" >&2; exit 1; }
     "$NODE" "$HERE/review-artefact.mjs" record "$in" "$out" "$sha" >&2 || exit 1
-    exec "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact review "$@" --vastleggen "$out"
+    record=("$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact review ${args[@]+"${args[@]}"} --vastleggen "$out")
+    [ -n "$size" ] || exec "${record[@]}"
+    err=$(mktemp)
+    "${record[@]}" --maat "$size" 2>"$err"
+    rc=$?
+    # A Satelles from before the second opinion knows no --maat: record without it.
+    if [ $rc -eq 2 ] && grep -q 'unknown option --maat' "$err"; then
+      rm -f "$err"
+      exec "${record[@]}"
+    fi
+    cat "$err" >&2
+    rm -f "$err"
+    exit $rc
     ;;
   review-md)
     [ $# -eq 1 ] || { echo "usage: satelles.sh review-md <review.json>" >&2; exit 2; }
