@@ -7,7 +7,7 @@
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
 #   satelles.sh review <review.json> <options…>  record the pipeline's review file (review-artefact.mjs record, then artefact review)
 #   satelles.sh review-md <review.json>          print review.md as a view of the review file
-#   satelles.sh feedback <PR/MR url> [review.json]  the user's judgments and comments in Satelles on that change
+#   satelles.sh feedback <PR/MR url> [review.json] [--sinds <date>]  the user's judgments and comments in Satelles on that change
 #   satelles.sh change <PR/MR url>               project the PR and update the head model (minutes; run in background)
 #
 # SATELLES_DIR names the checkout; without it a `satelles` on the PATH (npm link) is used.
@@ -105,14 +105,24 @@ case "$cmd" in
     exec "$NODE" "$HERE/review-artefact.mjs" md "$1"
     ;;
   feedback)
-    [ $# -ge 1 ] && [ $# -le 2 ] || { echo "usage: satelles.sh feedback <PR/MR url> [review.json]" >&2; exit 2; }
-    change_of "$1"
+    [ $# -ge 1 ] || { echo "usage: satelles.sh feedback <PR/MR url> [review.json] [--sinds <date>]" >&2; exit 2; }
+    url=$1
+    shift
+    rest=()
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --sinds) [ $# -ge 2 ] || { echo "satelles: --sinds needs a date" >&2; exit 2; }; rest+=(--since "$2"); shift 2 ;;
+        --sinds=*) rest+=(--since "${1#--sinds=}"); shift ;;
+        *) rest=("$1" ${rest[@]+"${rest[@]}"}); shift ;;
+      esac
+    done
+    change_of "$url"
     tmp=$(mktemp -d)
     trap 'rm -rf "$tmp"' EXIT
     curl -fsS -m 10 "$URL/api/judgments?project=$PROJECT" -o "$tmp/judgments.json" \
       && curl -fsS -m 10 "$URL/api/comments?project=$PROJECT&number=$NUMBER" -o "$tmp/comments.json" \
       || { echo "satelles: server at $URL gave no judgments for $PROJECT #$NUMBER" >&2; exit 1; }
-    "$NODE" "$HERE/review-artefact.mjs" feedback "$tmp/judgments.json" "$tmp/comments.json" "$NUMBER" ${2:+"$2"}
+    "$NODE" "$HERE/review-artefact.mjs" feedback "$tmp/judgments.json" "$tmp/comments.json" "$NUMBER" ${rest[@]+"${rest[@]}"}
     ;;
   change)
     [ $# -eq 1 ] || { echo "usage: satelles.sh change <PR/MR url>" >&2; exit 2; }
@@ -120,7 +130,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac

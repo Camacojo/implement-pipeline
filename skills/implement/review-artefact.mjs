@@ -4,7 +4,7 @@
 //   review-artefact.mjs record <review.json> <out> [sha]  the findings Satelles takes: without the pipeline-only fields;
 //                                                    a resolved commit "HEAD" becomes sha, also in review.json
 //   review-artefact.mjs md <review.json>             review.md as a view of the file
-//   review-artefact.mjs feedback <judgments.json> <comments.json> <number> [review.json]
+//   review-artefact.mjs feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]
 //                                                    the user's judgments and comments in Satelles on one change
 import { readFileSync, writeFileSync } from 'node:fs';
 
@@ -81,24 +81,32 @@ function md(input) {
   process.stdout.write(`${lines.join('\n')}\n`);
 }
 
-function feedback(judgmentsFile, commentsFile, number, reviewFile) {
+function feedback(judgmentsFile, commentsFile, number, reviewFile, since) {
   const scope = `change-${number}`;
+  const from = since ? Date.parse(since) : -Infinity;
+  if (Number.isNaN(from)) fail(`--since ${since} is no date`);
+  const newer = (x) => Date.parse(x.at) > from;
   const byId = new Map((reviewFile ? findingsOf(reviewFile) : []).map((f) => [idOf(f), f]));
   const judgments = (readJson(judgmentsFile).judgments ?? [])
-    .filter((j) => j.scope === scope)
+    .filter((j) => j.scope === scope && newer(j))
     .map((j) => {
       const f = byId.get(j.id);
       return { id: j.id, kind: j.kind, note: j.note, at: j.at, ...(f ? { title: f.title, blocking: f.blocking, resolved: f.resolved } : { ours: false }) };
     });
-  const comments = (readJson(commentsFile).comments ?? []).map((c) => ({ path: c.path, line: c.line?.no, side: c.line?.side, text: c.text, at: c.at }));
+  const comments = (readJson(commentsFile).comments ?? []).filter(newer).map((c) => ({ path: c.path, line: c.line?.no, side: c.line?.side, text: c.text, at: c.at }));
   process.stdout.write(`${JSON.stringify({ change: Number(number), judgments, comments }, null, 2)}\n`);
 }
 
 const [cmd, ...args] = process.argv.slice(2);
 if (cmd === 'record' && (args.length === 2 || args.length === 3)) record(...args);
 else if (cmd === 'md' && args.length === 1) md(...args);
-else if (cmd === 'feedback' && (args.length === 3 || args.length === 4)) feedback(...args);
+else if (cmd === 'feedback' && args.length >= 3) {
+  const at = args.indexOf('--since');
+  const since = at >= 0 ? args.splice(at, 2)[1] : undefined;
+  if (args.length > 4 || (at >= 0 && !since)) fail('usage: feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]');
+  feedback(args[0], args[1], args[2], args[3], since);
+}
 else {
-  process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json]\n');
+  process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]\n');
   process.exit(2);
 }
