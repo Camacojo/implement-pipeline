@@ -61,7 +61,7 @@ version string in the manifests changes, so pushing commits alone reaches nobody
 - Access to the ticket system where the project uses one (for example a Jira MCP server, `gh` for GitHub issues) and to the code host CLI (`gh` or `glab`) for pull requests and CI status.
 - A way to drive the application for evidence: a Playwright MCP server or a local Playwright install for UIs, HTTP access for APIs.
 - The project's local test environment as described in its docs.
-- Optional: [Satelles](https://github.com/Camacojo/satelles). When it is installed (`SATELLES_DIR` or `satelles` on the PATH), the run records its intent, plan and file notes in Satelles' format so Satelles opens the PR without deriving them itself (`skills/implement/PIPELINE.md` → *Satelles*).
+- Optional: [Satelles](https://github.com/Camacojo/satelles). When it is installed (`SATELLES_DIR` or `satelles` on the PATH), the run records its intent, plan, file notes and review in Satelles' format so Satelles opens the PR without deriving them itself, and reads the user's judgments there back as feedback (`skills/implement/PIPELINE.md` → *Satelles*).
 
 ## State directory
 

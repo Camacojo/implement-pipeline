@@ -5,6 +5,9 @@
 #   satelles.sh dir                              print the Satelles checkout
 #   satelles.sh artefact <kind> <options…>       run `satelles artefact … --vastleggen <file>` (docs/artefacts.md of Satelles)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
+#   satelles.sh review <review.json> <options…>  record the pipeline's review file (review-artefact.mjs record, then artefact review)
+#   satelles.sh review-md <review.json>          print review.md as a view of the review file
+#   satelles.sh feedback <PR/MR url> [review.json] [--sinds <date>]  the user's judgments and comments in Satelles on that change
 #   satelles.sh change <PR/MR url>               project the PR and update the head model (minutes; run in background)
 #
 # SATELLES_DIR names the checkout; without it a `satelles` on the PATH (npm link) is used.
@@ -39,6 +42,23 @@ DIR=$(find_dir) || none "not installed (set SATELLES_DIR or npm link satelles)"
 [ -f "$DIR/src/extractor/cli/satelles.ts" ] || none "$DIR has no artefact command (update the Satelles checkout)"
 NODE=$(find_node) || none "no node 24 or newer found"
 URL=${SATELLES_URL:-http://localhost:4600}
+HERE=$(cd "$(dirname "$0")" && pwd)
+
+# Sets PROJECT and NUMBER from the server's /open redirect for a PR/MR url.
+change_of() {
+  local enc to hash rest
+  enc=$("$NODE" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$1")
+  to=$(curl -sS -m 10 -o /dev/null -w '%{redirect_url}' "$URL/open?url=$enc") \
+    || { echo "satelles: no server at $URL" >&2; exit 1; }
+  hash=${to#*#}
+  PROJECT=${hash%%@*}
+  rest=${hash#*@}
+  NUMBER=${rest%%[!0-9]*}
+  if [ "$hash" = "$to" ] || [ -z "$PROJECT" ] || [ -z "$NUMBER" ]; then
+    echo "satelles: no single project at $URL for $1" >&2
+    exit 1
+  fi
+}
 
 cmd=${1:-}
 [ $# -gt 0 ] && shift
@@ -47,6 +67,7 @@ case "$cmd" in
     echo "$DIR"
     ;;
   artefact)
+    [ "${1:-}" = review ] && { echo "satelles: record the review with satelles.sh review <review.json> …" >&2; exit 2; }
     # Without a file to record, Satelles would derive the artefact with its own Claude jobs.
     case " $* " in
       *" --vastleggen "* | *" --vastleggen="* | *" --record "* | *" --record="*) ;;
@@ -62,23 +83,54 @@ case "$cmd" in
       || { echo "satelles: server at $URL did not take the plan" >&2; exit 1; }
     echo "plan sentences requested at $URL"
     ;;
+  review)
+    [ $# -ge 2 ] || { echo "usage: satelles.sh review <review.json> <artefact options…>" >&2; exit 2; }
+    in=$1
+    shift
+    out="$(dirname "$in")/review.record.json"
+    repo=.
+    head=HEAD
+    prev=
+    for a in "$@"; do
+      case $prev in --repo) repo=$a ;; --head) head=$a ;; esac
+      case $a in --repo=*) repo=${a#--repo=} ;; --head=*) head=${a#--head=} ;; esac
+      prev=$a
+    done
+    sha=$(git -C "$repo" rev-parse --verify "$head^{commit}" 2>/dev/null) || { echo "satelles: $head is no commit in $repo" >&2; exit 1; }
+    "$NODE" "$HERE/review-artefact.mjs" record "$in" "$out" "$sha" >&2 || exit 1
+    exec "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact review "$@" --vastleggen "$out"
+    ;;
+  review-md)
+    [ $# -eq 1 ] || { echo "usage: satelles.sh review-md <review.json>" >&2; exit 2; }
+    exec "$NODE" "$HERE/review-artefact.mjs" md "$1"
+    ;;
+  feedback)
+    [ $# -ge 1 ] || { echo "usage: satelles.sh feedback <PR/MR url> [review.json] [--sinds <date>]" >&2; exit 2; }
+    url=$1
+    shift
+    rest=()
+    while [ $# -gt 0 ]; do
+      case $1 in
+        --sinds) [ $# -ge 2 ] || { echo "satelles: --sinds needs a date" >&2; exit 2; }; rest+=(--since "$2"); shift 2 ;;
+        --sinds=*) rest+=(--since "${1#--sinds=}"); shift ;;
+        *) rest=("$1" ${rest[@]+"${rest[@]}"}); shift ;;
+      esac
+    done
+    change_of "$url"
+    tmp=$(mktemp -d)
+    trap 'rm -rf "$tmp"' EXIT
+    curl -fsS -m 10 "$URL/api/judgments?project=$PROJECT" -o "$tmp/judgments.json" \
+      && curl -fsS -m 10 "$URL/api/comments?project=$PROJECT&number=$NUMBER" -o "$tmp/comments.json" \
+      || { echo "satelles: server at $URL gave no judgments for $PROJECT #$NUMBER" >&2; exit 1; }
+    "$NODE" "$HERE/review-artefact.mjs" feedback "$tmp/judgments.json" "$tmp/comments.json" "$NUMBER" ${rest[@]+"${rest[@]}"}
+    ;;
   change)
     [ $# -eq 1 ] || { echo "usage: satelles.sh change <PR/MR url>" >&2; exit 2; }
-    enc=$("$NODE" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$1")
-    to=$(curl -sS -m 10 -o /dev/null -w '%{redirect_url}' "$URL/open?url=$enc") \
-      || { echo "satelles: no server at $URL" >&2; exit 1; }
-    hash=${to#*#}
-    project=${hash%%@*}
-    rest=${hash#*@}
-    number=${rest%%[!0-9]*}
-    if [ "$hash" = "$to" ] || [ -z "$project" ] || [ -z "$number" ]; then
-      echo "satelles: no single project at $URL for $1" >&2
-      exit 1
-    fi
-    cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$project" "$number" --model
+    change_of "$1"
+    cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac
