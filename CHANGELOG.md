@@ -6,6 +6,8 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- The review is recorded with the run's size (`satelles.sh review … --maat <S|M|L>`), so Satelles starts its Codex
+  second opinion by itself at M and L; `satelles.sh artefact review … --motor codex` asks for it on request.
 - One review file with Satelles (`implement-review` → *One review file*): every review party of Phase 8 (checklist
   reviewer, Satelles reviewer, code-review) writes in Satelles' finding format with `blocking`, `by` and `decision`;
   fixed findings stay with their round and commit, `review.md` is generated from the file, an after-reading covers
