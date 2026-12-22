@@ -6,6 +6,11 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- One review file with Satelles (`implement-review` → *One review file*): every review party of Phase 8 (checklist
+  reviewer, Satelles reviewer, code-review) writes in Satelles' finding format with `blocking`, `by` and `decision`;
+  fixed findings stay with their round and commit, `review.md` is generated from the file, an after-reading covers
+  commits after the review, and `implement-feedback` reads the user's judgments and comments in Satelles
+  (`satelles.sh review`, `review-md`, `feedback`).
 - Satelles reviewer (PIPELINE.md → *Satelles*): with Satelles on the machine, Phase 8 runs Satelles' own
   review (`change-review`, `opus`) next to the checklist reviewer, fixes its findings before the PR and records
   the review with `resolved` marks, so Satelles shows it at once instead of reviewing the PR again after it opens.
