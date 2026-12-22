@@ -28,7 +28,24 @@ For every topic that is missing or ambiguous: analyse code and history (linter c
 ## Phase 1 — Intake and triage
 
 1. **Input.** Ticket key: fetch it with the ticket tooling (MCP, CLI, API): summary, description, acceptance criteria, attachments (designs!), comments, linked issues, priority. Tooling unavailable → say so and ask the user to paste it. Description: keep the user's wording.
-2. **State directory** and `state.md` with the slug and the phase table.
+2. **State directory** and `state.md` with the slug and the phase table. Copy this table literally, one row per phase, also when a run stops after the design or phases are done together; never merge or drop rows (a missing row shows as an open step in tooling such as Paco's werkplaats, even after the merge):
+
+   ```
+   | Phase | Status | Start | End | Note |
+   |---|---|---|---|---|
+   | 0 Project knowledge | todo | | | |
+   | 1 Intake & triage | todo | | | |
+   | 2 Specification | todo | | | |
+   | 3 Design | todo | | | |
+   | 4 Plan | todo | | | |
+   | 5 Plan review | todo | | | |
+   | 6 Tests first | todo | | | |
+   | 7 Build | todo | | | |
+   | 8 Code review | todo | | | |
+   | 9 Verify | todo | | | |
+   | 10 PR decision | todo | | | |
+   | 11 PR / ticket | todo | | | |
+   ```
 3. **Affected repositories.** One branch and one PR per repository; note dependency order (API before client).
 4. **Environment.** Start what tests and verification need, in the background (PIPELINE.md → *Environment*).
 5. **Ticket status.** Move the ticket to the project's "work started" status and apply the assignment rule; record it.
