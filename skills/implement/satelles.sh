@@ -5,6 +5,7 @@
 #   satelles.sh dir                              print the Satelles checkout
 #   satelles.sh artefact <kind> <options…>       run `satelles artefact … --vastleggen <file>` (docs/artefacts.md of Satelles)
 #   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
+#   satelles.sh check <intent|plan|review> <file> <options…>  check a file without recording it (satelles-check.mjs)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
 #   satelles.sh review <review.json> <options…> [--maat <size>]  record the pipeline's review file (review-artefact.mjs record,
 #                                                then artefact review); the size lets Satelles start its second opinion at M and L
@@ -84,6 +85,9 @@ case "$cmd" in
       *) echo "satelles: artefact needs --vastleggen <file>; the pipeline only records" >&2; exit 2 ;;
     esac
     exec "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact "$@"
+    ;;
+  check)
+    exec "$NODE" "$HERE/satelles-check.mjs" "$DIR/src/extractor/cli/satelles.ts" "$@"
     ;;
   plan-sentences)
     [ $# -eq 1 ] || { echo "usage: satelles.sh plan-sentences <state dir>" >&2; exit 2; }
@@ -166,7 +170,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac
