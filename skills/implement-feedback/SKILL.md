@@ -6,6 +6,8 @@ allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Skil
 
 Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. This skill needs an existing run: a state directory with `spec.md`, `contracts.md`, `plan.md`, `tests.md` and `pr.md`. Without one, stop and say which run is missing (a change not built with the pipeline first needs `implement-spec` to reconstruct spec and ACs from the PR).
 
+**In Paco** a round is only for a ticket that is still open. When its PR is merged or its ticket closed, start no round on this state directory: a change becomes a new ticket with its own conversation (PIPELINE.md → *Paco mode*, *One ticket, one conversation*); a question is simply answered.
+
 ## Round intake
 
 1. **Locate the run.** Resolve the argument (slug, ticket key or PR URL) to a state directory; increment the round number in `state.md`; start timestamps.
