@@ -6,6 +6,8 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- One ticket, one conversation (PIPELINE.md → *Paco mode*): in Paco, feedback after a ticket is done, a side track or a
+  second step becomes a new ticket with its own conversation; a round stays in the ticket's own conversation.
 - The review is recorded with the run's size (`satelles.sh review … --maat <S|M|L>`), so Satelles starts its Codex
   second opinion by itself at M and L; `satelles.sh artefact review … --motor codex` asks for it on request.
 - One review file with Satelles (`implement-review` → *One review file*): every review party of Phase 8 (checklist
