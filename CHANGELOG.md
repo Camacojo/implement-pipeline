@@ -37,6 +37,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   option that follows from it, before the planner starts.
 - The PR question comes prepared: local commits and the PR body are ready before it is asked. In Paco the plan
   checkpoint asks whether the PR may be created without a further question once everything is green.
+- Project setting `Plan checkpoint: always | on deviation` (PIPELINE.md ground rule 4, default `always`). With
+  `on deviation` an approved spec at size M or L also releases the plan: the run asks only when the plan changes
+  behaviour, permissions, secrets, data or costs the spec does not name. The PR pre-approval moves to the spec checkpoint.
 - Project setting `Human code approval: required | optional` (Phase 0, workflow). With `required` the PR
   opens as a draft, the user reviews it in Satelles (or on the platform) from the findings of `review.md`
   listed with their resolution in the PR body, and only an approval on the current head commit releases the

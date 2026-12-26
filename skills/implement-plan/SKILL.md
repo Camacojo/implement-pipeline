@@ -49,4 +49,12 @@ Brief a **fresh** reviewer with `spec.md`, `contracts.md`, the *work packages* a
 
 ## Checkpoint (always, also for S)
 
+**Exception: `Plan checkpoint: on deviation` in the project docs, size M or L, spec approved by the user.** Compare the plan with the approved spec first. Ask only when at least one of these holds, and then only about that point:
+
+- the plan changes behaviour the user would notice and the spec does not name, or leaves out or reinterprets an AC;
+- it touches permissions, access or secrets, deletes or migrates data, sends something to others, or adds costs, a dependency or an external service, and the spec does not name that;
+- the plan review ended in a disagreement, or the plan rests on a material question that is still open.
+
+In doubt, ask. Otherwise do not ask: write `Plan checkpoint: skipped (no deviation)` with a timestamp in `state.md`, say in one line that the build starts and that the plan can be read, list the plan's assumptions (plan item 10) for the PR body, and do what follows an approval below (record the plan in Satelles, mark the phases, hand over). In every other case:
+
 Present first, as a list of its own, the **assumptions and deliberately unchanged behaviour** (plan item 10) in the user's words — the user approves those, not a risk line in `plan.md`. Then files, interfaces, AC→test mapping, work packages, risks, external integrations with their sources, review outcome — for S together with the specification in one message. When the environment has a side panel (Paco), ask in the same AskUserQuestion whether the PR may be created without a further question once everything is green (every AC passes, the gates are green, no blocking review finding is open, no open risk or decision to confirm); record the answer in `state.md` as `PR pre-approved: yes|no` for `implement-deliver`. With `Satelles: <dir>`, record the plan right after the approval and start its block sentences (PIPELINE.md → *Satelles*); a refusal is fixed once, never asked. Wait for approval — on an unattended run (PIPELINE.md ground rule 15) the orchestrator records the plan's choices under **Decisions to confirm** instead; record it with a timestamp in `state.md`, mark phases 4–5 `done`/`skipped`, hand over to `implement-build`.
