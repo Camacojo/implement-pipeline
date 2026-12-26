@@ -30,7 +30,7 @@ A review finding that changes a contract is **applied in `contracts.md` in place
 
 Follow the project's architecture conventions; no patterns the codebase does not use unless the spec asks.
 
-**With `Satelles: <dir>` in `state.md`** the author also writes `satelles/plan.json` in the schema of Satelles' `plan-read` skill (PIPELINE.md → *Satelles*): one entry per file of item 1 and every file the plan says to leave alone, each with a quote copied literally from `plan.md` or `contracts.md` that names the file. Review findings that change the file list change this file too.
+**With `Satelles: <dir>` in `state.md`** the author also writes `satelles/plan.json` in the schema of Satelles' `plan-read` skill (PIPELINE.md → *Satelles*): one entry per file of item 1 and every file the plan says to leave alone, each with a quote copied literally from `plan.md` or `contracts.md` that names the file. Review findings that change the file list change this file too. Before the checkpoint the orchestrator runs `<implement dir>/satelles.sh check plan <state dir>/satelles/plan.json --run <state dir>` (outcomes: PIPELINE.md → *Satelles*, *Check*); for S, where this checkpoint also covers the spec, the intent check of `implement-spec` Phase 2 step 5 too.
 
 ## Phase 5 — Plan review (M/L; skipped for S)
 

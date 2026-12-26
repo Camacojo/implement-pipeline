@@ -43,6 +43,10 @@ Do not install both ways at once.
 
 `node tools/dashboard/server.js` starts a local page on http://127.0.0.1:4680 that follows every run: phase track, agents with their latest output, files touched per step, and all documents of the run. See `tools/dashboard/README.md`.
 
+## Tests
+
+`node --test tests/*.test.mjs` tests the helper scripts of `skills/implement/` (Node 24 or newer, no dependencies, no Satelles needed).
+
 ## Versions
 
 Releases are git tags `vX.Y.Z` with a matching version in `.claude-plugin/plugin.json` and a section in

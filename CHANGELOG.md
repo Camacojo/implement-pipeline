@@ -6,6 +6,11 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Early check of the Satelles files (PIPELINE.md → *Satelles*, *Check*): `satelles.sh check <intent|plan|review>` runs
+  the refusals of recording right after a file is written, without recording it: the intent before the spec checkpoint,
+  the plan before the plan checkpoint, the review after the merge and after every fix round. It never stops a run; an
+  older Satelles skips it with one line. `implement-spec` now says that the intent holds every acceptance criterion of
+  the spec, literally, and `review-artefact.mjs` reports every problem of the review file at once, each with its place.
 - One ticket, one conversation (PIPELINE.md → *Paco mode*): in Paco, feedback after a ticket is done, a side track or a
   second step becomes a new ticket with its own conversation; a round stays in the ticket's own conversation.
 - The review is recorded with the run's size (`satelles.sh review … --maat <S|M|L>`), so Satelles starts its Codex

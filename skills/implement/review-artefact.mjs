@@ -6,9 +6,10 @@
 //   review-artefact.mjs md <review.json>             review.md as a view of the file
 //   review-artefact.mjs feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]
 //                                                    the user's judgments and comments in Satelles on one change
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
-const PIPELINE_ONLY = ['blocking', 'by', 'decision'];
+export const PIPELINE_ONLY = ['blocking', 'by', 'decision'];
 
 const fail = (message) => {
   process.stderr.write(`review-artefact: ${message}\n`);
@@ -23,17 +24,45 @@ const readJson = (file) => {
   }
 };
 
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
 const idOf = (f) => `${f.category}|${f.codeRefs?.[0]?.path ?? ''}|${f.slug}`;
+
+export function problemsOf(review) {
+  if (!Array.isArray(review?.findings)) return ['$.findings: missing; must be an array of findings'];
+  const problems = [];
+  const seen = new Set();
+  review.findings.forEach((f, i) => {
+    const at = `$.findings[${i}]`;
+    if (!isObject(f)) {
+      problems.push(`${at}: must be an object`);
+      return;
+    }
+    const name = f.slug || '?';
+    const needed = { slug: f.slug, category: f.category, codeRefs: f.codeRefs?.length };
+    for (const [field, value] of Object.entries(needed)) {
+      if (!value) problems.push(`${at}.${field}: missing; finding ${name} needs it`);
+    }
+    if (f.slug && seen.has(f.slug)) problems.push(`${at}.slug: ${f.slug} is used twice; must be unique`);
+    seen.add(f.slug);
+    if (typeof f.blocking !== 'boolean') problems.push(`${at}.blocking: missing; finding ${name} needs true or false`);
+  });
+  return problems;
+}
+
+/** The findings Satelles takes; index[i] is the place of findings[i] in the review file. */
+export function forSatelles(findings) {
+  const index = [...findings.keys()].filter((i) => isObject(findings[i]) && !findings[i].decision);
+  const taken = index.map((i) => Object.fromEntries(Object.entries(findings[i]).filter(([k]) => !PIPELINE_ONLY.includes(k))));
+  return { findings: taken, index };
+}
 
 function findingsOf(file) {
   const review = readJson(file);
-  if (!Array.isArray(review.findings)) fail(`${file}: no findings array`);
-  const seen = new Set();
-  for (const f of review.findings) {
-    if (!f.slug || !f.category || !f.codeRefs?.length) fail(`${file}: finding ${f.slug ?? '?'} lacks slug, category or code ref`);
-    if (seen.has(f.slug)) fail(`${file}: slug ${f.slug} occurs twice`);
-    seen.add(f.slug);
-    if (typeof f.blocking !== 'boolean') fail(`${file}: finding ${f.slug} has no blocking true|false`);
+  const problems = problemsOf(review);
+  if (problems.length) {
+    for (const problem of problems) process.stderr.write(`${file}: ${problem}\n`);
+    process.exit(1);
   }
   return review.findings;
 }
@@ -46,9 +75,7 @@ function record(input, out, sha) {
     for (const f of pending) f.resolved.commit = sha;
     writeFileSync(input, `${JSON.stringify({ ...readJson(input), findings: all }, null, 2)}\n`);
   }
-  const findings = all
-    .filter((f) => !f.decision)
-    .map((f) => Object.fromEntries(Object.entries(f).filter(([k]) => !PIPELINE_ONLY.includes(k))));
+  const { findings } = forSatelles(all);
   writeFileSync(out, `${JSON.stringify({ findings }, null, 2)}\n`);
   process.stdout.write(`${findings.length} findings to record\n`);
 }
@@ -97,16 +124,18 @@ function feedback(judgmentsFile, commentsFile, number, reviewFile, since) {
   process.stdout.write(`${JSON.stringify({ change: Number(number), judgments, comments }, null, 2)}\n`);
 }
 
-const [cmd, ...args] = process.argv.slice(2);
-if (cmd === 'record' && (args.length === 2 || args.length === 3)) record(...args);
-else if (cmd === 'md' && args.length === 1) md(...args);
-else if (cmd === 'feedback' && args.length >= 3) {
-  const at = args.indexOf('--since');
-  const since = at >= 0 ? args.splice(at, 2)[1] : undefined;
-  if (args.length > 4 || (at >= 0 && !since)) fail('usage: feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]');
-  feedback(args[0], args[1], args[2], args[3], since);
+function main([cmd, ...args]) {
+  if (cmd === 'record' && (args.length === 2 || args.length === 3)) record(...args);
+  else if (cmd === 'md' && args.length === 1) md(...args);
+  else if (cmd === 'feedback' && args.length >= 3) {
+    const at = args.indexOf('--since');
+    const since = at >= 0 ? args.splice(at, 2)[1] : undefined;
+    if (args.length > 4 || (at >= 0 && !since)) fail('usage: feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]');
+    feedback(args[0], args[1], args[2], args[3], since);
+  } else {
+    process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]\n');
+    process.exit(2);
+  }
 }
-else {
-  process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]\n');
-  process.exit(2);
-}
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
