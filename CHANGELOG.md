@@ -79,6 +79,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   smaller tool sets and start contexts than `general-purpose`.
 
 ### Changed
+- Every developer runs on `sonnet`, also for the core logic and fix rounds (PIPELINE.md → *Agent roster*). The agent types
+  `implement-builder` and `implement-verifier` carry `model: sonnet`; the planner gets the strongest model explicitly and
+  the reviewers stay as they were. Fewer tokens on the strongest model; the review is the safety net.
 - Paco mode (PIPELINE.md): short messages in the user's language about what the user sees, non-material
   questions become assumptions, the werkplaats ticket instead of separate spec, plan, evidence and Satelles
   pages, other pages straight into the scratchpad, no CI polling in the turn, agent reports handled once, and
