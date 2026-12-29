@@ -6,6 +6,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- After the merge (PIPELINE.md ground rule 18, `implement-deliver` step 8): `state.md` keeps a checklist of what still has
+  to happen once the PR is merged (a deploy to follow, a ticket transition, a check planned for later). Whoever does a
+  step ticks it; tooling such as Paco's werkplaats keeps the ticket open until the list is done.
 - Early check of the Satelles files (PIPELINE.md → *Satelles*, *Check*): `satelles.sh check <intent|plan|review>` runs
   the refusals of recording right after a file is written, without recording it: the intent before the spec checkpoint,
   the plan before the plan checkpoint, the review after the merge and after every fix round. It never stops a run; an
