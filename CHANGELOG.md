@@ -6,6 +6,8 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Review set per project (`implement-review`, item 0): project docs may say which changes get no reviewer and how many the
+  others get. Without such a rule nothing changes.
 - After the merge (PIPELINE.md ground rule 18, `implement-deliver` step 8): `state.md` keeps a checklist of what still has
   to happen once the PR is merged (a deploy to follow, a ticket transition, a check planned for later). Whoever does a
   step ticks it; tooling such as Paco's werkplaats keeps the ticket open until the list is done.
