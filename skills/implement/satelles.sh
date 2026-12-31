@@ -7,6 +7,9 @@
 #   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
 #   satelles.sh check <intent|plan|review> <file> <options…>  check a file without recording it (satelles-check.mjs)
 #   satelles.sh map <repo>                       print the architecture map of a repository for the planner (satelles-map.mjs)
+#   satelles.sh early <intent|review> <file> <options…>  record it for the run, before there is a diff; again after every change
+#   satelles.sh link <intent|review> <file> <options…> --head <ref>  record the latest file and link it to the diff of that
+#                                                commit (satelles-run.mjs; an older Satelles records it for the diff)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
 #   satelles.sh review <review.json> <options…> [--maat <size>]  record the pipeline's review file (review-artefact.mjs record,
 #                                                then artefact review); the size lets Satelles start its second opinion at M and L
@@ -94,6 +97,9 @@ case "$cmd" in
     [ $# -eq 1 ] || { echo "usage: satelles.sh map <repo>" >&2; exit 2; }
     exec "$NODE" "$HERE/satelles-map.mjs" "${SATELLES_HOME:-$DIR}" "$1"
     ;;
+  early | link)
+    exec "$NODE" "$HERE/satelles-run.mjs" "$cmd" "$DIR/src/extractor/cli/satelles.ts" "$@"
+    ;;
   plan-sentences)
     [ $# -eq 1 ] || { echo "usage: satelles.sh plan-sentences <state dir>" >&2; exit 2; }
     run=$(cd "$1" && pwd) || exit 2
@@ -175,7 +181,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | early <intent|review> <file> … | link <intent|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac
