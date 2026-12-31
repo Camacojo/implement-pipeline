@@ -55,6 +55,12 @@ test('does not pass without its files or without criteria', () => {
   assert.deepEqual(problems(), ['spec.md: no list item starts with an AC id']);
 });
 
+test('names a criterion outside a list, unless the list has it too', () => {
+  writeFileSync(join(dir, 'spec.md'), `${SPEC}\n### AC-4 A heading\n| AC-5 | A row |\n**AC-6** A paragraph\n| AC-1 | known |\n`);
+  coverage([row('AC-1'), row('AC-2'), row('AC-3b')]);
+  assert.deepEqual(problems(), [4, 5, 6].map((n) => `spec.md: AC-${n} must be a list item`));
+});
+
 test('refuses wrong usage', () => {
   assert.equal(run().status, 2);
   assert.equal(run(dir, dir).status, 2);

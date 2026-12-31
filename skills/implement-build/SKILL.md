@@ -4,7 +4,7 @@ description: Phases 6–7 of the implement pipeline — for a defect the test th
 allowed-tools: Agent, Read, Grep, Glob, Bash, Edit, Write
 ---
 
-Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. Requires `spec.md`, `plan.md`, at M and L `contracts.md`, and a coverage check that passed (delta mode: also `feedback.md`, and only the ACs it marks as new/changed/defective are in scope). Writes `tests.md`, the code, and the results to `state.md`.
+Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. Requires `spec.md`, `plan.md`, at M and L `contracts.md`, and a coverage check that passed, except for a POC (delta mode: also `feedback.md`, and only the ACs it marks as new/changed/defective are in scope). Writes `tests.md`, the code, and the results to `state.md`.
 
 Write the round's row in `## Rounds` and the packages in `## Build` of `state.md` when the phase starts (PIPELINE.md → *What the run records*).
 

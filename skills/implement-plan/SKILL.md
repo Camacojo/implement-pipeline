@@ -38,7 +38,7 @@ Follow the project's architecture conventions; no patterns the codebase does not
 
 ## Phase 5 — Plan review (M/L; skipped for S)
 
-Brief a **fresh** reviewer with `spec.md`, `contracts.md`, the *work packages* and *risks* sections of `plan.md` (not the whole file), the project's architecture rules and review checklist. Its target is the contract, because that is what every later agent builds and tests against; it answers in writing, at most one page:
+Brief a **fresh** reviewer with `spec.md`, `coverage.json`, `contracts.md`, the *work packages* and *risks* sections of `plan.md` (not the whole file), the project's architecture rules and review checklist. Its target is the contract, because that is what every later agent builds and tests against; it answers in writing, at most one page:
 
 - Does the plan put new code or checks into a file over the size limit, or name tests and checks after the ticket instead of the behaviour? Blocking: every later agent builds on it.
 - Test mode right per area (ground rule 13)? A tests-first check against an element, attribute or field the change adds is **blocking**: it sends a test author after a UI that does not exist.
@@ -53,7 +53,7 @@ Brief a **fresh** reviewer with `spec.md`, `contracts.md`, the *work packages* a
 
 ## Coverage check (every size, before the build)
 
-`node <implement dir>/coverage-check.mjs <state dir>` (PIPELINE.md → *What the run records*). Exit 1 names each criterion without a plan step or evidence: complete the plan, not only the file, and check again. No build starts before it passes, also when a later change of the spec added a criterion.
+`node <implement dir>/coverage-check.mjs <state dir>` (PIPELINE.md → *What the run records*; not for a POC). Exit 1 names each criterion without a plan step or evidence: complete the plan, not only the file, and check again. No build starts before it passes, also when a later change of the spec added a criterion.
 
 ## Checkpoint (always, also for S)
 

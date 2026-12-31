@@ -168,7 +168,12 @@ test('shows per criterion the coverage and per finding its part and round', () =
   });
   const { stdout } = run('md', 'review.json');
   assert.ok(stdout.includes('| AC-1 | yes | a.js:1 |\n| AC-2 | no |  |'), stdout);
-  assert.ok(stdout.includes('| 1 | `intent\\|a.js\\|a` | intent | 2 | blocking | codex | open |'), stdout);
+  assert.ok(stdout.includes('| 1 | intent | 2 | blocking | codex | open |'), stdout);
+});
+
+test('leaves the intent table out when the review has none', () => {
+  write('review.json', { findings: [finding('a')] });
+  assert.equal(run('md', 'review.json').stdout.includes('On the intent'), false);
 });
 
 test('shows a good review as markdown, also when started through a symlink', () => {
@@ -177,7 +182,7 @@ test('shows a good review as markdown, also when started through a symlink', () 
   for (const script of [SCRIPT, join(root, 'linked.mjs')]) {
     const result = node([script, 'md', 'review.json']);
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(result.stdout.includes('| 1 | `bug\\|a.js\\|a` | code | 1 | blocking | codex | open |'), result.stdout);
+    assert.ok(result.stdout.includes('| 1 | code | 1 | blocking | codex | open | Title of a (a.js:1-2, introduced) | `bug\\|a.js\\|a` |'), result.stdout);
   }
 });
 

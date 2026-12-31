@@ -100,6 +100,15 @@ function status(f) {
 /** The intent part of the review holds the findings of category intent, the code part all others. */
 const partOf = (f) => (f.category === 'intent' ? 'intent' : 'code');
 
+const intentLines = (intent) => [
+  '## On the intent',
+  '',
+  '| AC | Covered | Where |',
+  '|---|---|---|',
+  ...intent.map((row) => `| ${cell(row.ac)} | ${row.covered ? 'yes' : 'no'} | ${cell(row.where)} |`),
+  '',
+];
+
 function md(input) {
   const findings = findingsOf(input);
   const intent = readJson(input).intent ?? [];
@@ -108,20 +117,15 @@ function md(input) {
     '',
     `View of \`satelles/review.json\`; edit that file, not this one.`,
     '',
-    '## On the intent',
-    '',
-    '| AC | Covered | Where |',
-    '|---|---|---|',
-    ...intent.map((row) => `| ${cell(row.ac)} | ${row.covered ? 'yes' : 'no'} | ${cell(row.where)} |`),
-    '',
+    ...(intent.length ? intentLines(intent) : []),
     '## Findings',
     '',
-    '| # | Id | Part | Round | Severity | By | Status | Finding |',
+    '| # | Part | Round | Severity | By | Status | Finding | Id |',
     '|---|---|---|---|---|---|---|---|',
     ...findings.map((f, i) => {
       const ref = f.codeRefs[0];
       const where = `${ref.path}:${ref.startLine}${ref.endLine !== ref.startLine ? `-${ref.endLine}` : ''}`;
-      return `| ${i + 1} | \`${cell(idOf(f))}\` | ${partOf(f)} | ${f.round ?? 1} | ${f.blocking ? 'blocking' : 'non-blocking'} | ${cell(f.by)} | ${cell(status(f))} | ${cell(f.title)} (${cell(where)}, ${f.relation}) |`;
+      return `| ${i + 1} | ${partOf(f)} | ${f.round ?? 1} | ${f.blocking ? 'blocking' : 'non-blocking'} | ${cell(f.by)} | ${cell(status(f))} | ${cell(f.title)} (${cell(where)}, ${f.relation}) | \`${cell(idOf(f))}\` |`;
     }),
   ];
   const open = findings.filter((f) => !f.resolved && !f.decision);

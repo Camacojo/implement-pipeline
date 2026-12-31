@@ -23,25 +23,25 @@ Build, review, evidence and pull request (phases 6–10) are one **round**. A ru
 
 - **Within a round** a blocking finding is fixed and its fix is checked once, by its reviewer (at size S by the orchestrator). That is not a new round.
 - **The pull request opens inside the round**, without a question. A later round updates the same one. While a blocking finding or a failing criterion is open after round 1 there is nothing to open yet: round 2 starts at once and the PR opens at its end.
-- **Round 2 starts** on what is still blocking after that check, a failing criterion, or a comment on the PR from the user or another reviewer (`implement-feedback`). It takes everything known at that moment in one go.
+- **Round 2 starts** on what is still blocking after that check, a failing criterion, or a comment on the PR from the user or another reviewer (`implement-feedback`). It takes everything known at that moment in one go. **To start it**, also without a PR: commit what round 1 built (locally when there is no PR), note that commit in the row of round 1, write the points as `F-n` in `feedback.md`, set `Round: 2 of 2`, add the row of round 2 and set the rows 6–11 of the phase table back to `todo`. Then build in delta mode; the round's diff is everything since that commit.
 - **The user's review in Satelles is optional.** The run does not wait for it, unless the project docs say `Human code approval: required`. A comment that arrives before the merge starts the next round.
-- **After round 2 there is no third.** Every point still open — a blocking finding, a failing criterion, a comment — goes to the user, all in one AskUserQuestion: **Fix**, **Separate ticket** or **Accept**.
+- **After round 2 there is no third.** Every point still open — a blocking finding, a failing criterion, a comment — goes to the user, all in one AskUserQuestion: **Fix**, **Separate ticket** or **Accept**. A comment in which the user already says what must happen with it (fix it now, later, leave it) is its own decision and is not asked back.
   - *Fix*: only the chosen points are built, gated and reviewed, their evidence is retaken and the same PR is updated. This still counts as round 2; a new blocking point it turns up is asked the same way.
   - *Separate ticket*: an issue with the point in the reviewer's words and a link back; the link goes with the decision.
   - *Accept*: the reason goes with the decision, and the PR body lists it.
 
-  Non-blocking findings are not asked: they are fixed when cheap and otherwise listed in the PR. Unattended (ground rule 15), the PR stays a draft and the points go on **Decisions to confirm**.
-- **A red check is a repair, not a round and not a decision.** A gate, PR check or final check that fails because of the change is fixed and run again. Only a repair that would change the agreed behaviour, or that failed twice, becomes an open point.
+  Non-blocking findings are not asked: they are fixed when cheap and otherwise listed in the PR. Unattended (ground rule 15), the points go on **Decisions to confirm**, the PR stays a draft, and the run writes its report and stops with row 11 `in-progress`.
+- **A red check is a repair, not a round and not a decision.** A gate, PR check or final check that fails because of the change is fixed and run again. A repair that would change the agreed behaviour, or that failed twice, goes to the user at that moment, in any round: another approach, or stop with the PR as a draft. A required check is never accepted as red and never moved to a ticket.
 - **Heavy checks run on the last commit only** (phase 11, ground rule 9).
 
-A POC has no rounds (*POC mode*).
+A POC has no rounds (*POC mode*). A run from before these rules takes its round from `pr.md` (nothing delivered yet: 1, delivered once or more: 2) and gets the missing files and lines when they are first needed.
 
 ## Ground rules
 
 1. **Nothing project-specific lives in these skills.** Every convention (code style, language, branch names, PR format, test commands, review checklist, how to run the app, ticket statuses) comes from the project's agent docs: `CLAUDE.md` / `AGENTS.md` at the project root and in sub-projects, plus the files they link. Phase 0 guarantees those docs are complete. What future runs need goes into the project's docs, never into a skill. Tools the pipeline uses when the machine has them — the watcher (*Watching agents*), Satelles (*Satelles*) — are not project conventions: they live here, and a run without them works as before.
 2. **Documents are the hand-off mechanism.** Every agent starts fresh (no conversation context) and receives file paths: the spec, the plan, the project docs, its own brief. Everything a later phase or a resumed session needs is written to the state directory. Decisions the user makes in conversation are recorded there before moving on.
 3. **Reviewers are fresh and independent.** Plan reviewers and code reviewers never see the author's reasoning, only the artefacts. Builders (test author, developers) get the spec and the plan.
-4. **User checkpoints** — the user decides at exactly these points: the specification (end of Phase 2), the design (Phase 3), the plan (end of Phase 5), the points still open after round 2 (*Rounds*), the code itself on the PR when the project docs say `Human code approval: required` (`implement-deliver` Phase 11), and in a feedback round the classification of the feedback. Opening or updating the PR is not a checkpoint. When the user's go-ahead or the project docs already cover the merge, write `PR pre-approved: yes` in `state.md`: tooling then shows the open PR as work of the run instead of waiting for the user. In a try-out loop (`implement-feedback`) the user's word that the state is good is the checkpoint that releases review, gates and delivery; until then every built item is served on the line's port at once. For size **S** the specification and the plan are presented together in one checkpoint. **The plan checkpoint can be conditional:** with `Plan checkpoint: on deviation` in the project docs (default `always`; never ask for it), an approved spec at size M or L also releases the plan, and the run goes on to the build without a question unless the plan deviates from the spec (`implement-plan` → *Checkpoint*). The spec checkpoint then says so in one line. Code-review *findings* never go to the user; they are resolved between agents and listed in the PR. A *decision* a review surfaces (product, privacy, scope, operational trade-off) is different: it goes to the user immediately, in one AskUserQuestion asked while the fix round is already running, so the outcome lands in that same fix.
+4. **User checkpoints** — the user decides at exactly these points: the specification (end of Phase 2), the design (Phase 3), the plan (end of Phase 5), the points still open after round 2 (*Rounds*), the code itself on the PR when the project docs say `Human code approval: required` (`implement-deliver` Phase 11), a check whose repair keeps failing, and in a feedback round the classification of the feedback. Opening or updating the PR is not a checkpoint. When the user's go-ahead or the project docs already cover the merge, write `PR pre-approved: yes` in `state.md`: tooling then shows the open PR as work of the run instead of waiting for the user. It holds only while every AC passes, the checks are green and no blocking finding, open risk or decision to confirm is left; otherwise change it to `no`. In a try-out loop (`implement-feedback`) the user's word that the state is good is the checkpoint that releases review, gates and delivery; until then every built item is served on the line's port at once. For size **S** the specification and the plan are presented together in one checkpoint. **The plan checkpoint can be conditional:** with `Plan checkpoint: on deviation` in the project docs (default `always`; never ask for it), an approved spec at size M or L also releases the plan, and the run goes on to the build without a question unless the plan deviates from the spec (`implement-plan` → *Checkpoint*). The spec checkpoint then says so in one line. Code-review *findings* never go to the user; they are resolved between agents and listed in the PR. A *decision* a review surfaces (product, privacy, scope, operational trade-off) is different: it goes to the user immediately, in one AskUserQuestion asked while the fix round is already running, so the outcome lands in that same fix.
 5. **Ask only material questions.** A question is material when the answer changes what gets built. Everything else becomes an explicit, numbered assumption the user can override. Ask all questions of a phase at once. At size M and L the questions about an open ticket come **before** the specification is written, once, and only when the ticket leaves something open (`implement-spec` Phase 2).
 6. **Report progress** at every phase transition and whenever an agent starts or finishes, in one line of its own that starts with the marker (the dashboard reads these lines), in the language the user writes in; in round 2 add the round, e.g. `▶ implement · phase 7/11 (round 2) — …`:
    `▶ implement · phase 4/11 — Technical plan · planner agent started` / `✔ implement · phase 4/11 — Technical plan · done (plan.md)`. Never let an agent run silently.
@@ -106,7 +106,7 @@ This holds for every project at size S. At M and L project docs that set their o
 
 A run is a POC when the ticket or the user says so, or when the question is "is this direction right" rather than "build this". A POC answers that question as fast as possible and is thrown away or promoted afterwards, so it skips everything that only pays off for code that stays:
 
-- **Spec**: the question the POC must answer, the few things it must show, and what is explicitly left rough; no AC table beyond that. **Plan**: the orchestrator's own, no plan review, one checkpoint for spec and plan together.
+- **Spec**: the question the POC must answer, the few things it must show, and what is explicitly left rough; no AC table beyond that, so no `coverage.json` and no coverage check; promotion writes both. **Plan**: the orchestrator's own, no plan review, one checkpoint for spec and plan together.
 - **Build**: developers as usual, unit tests only for the DOM-free logic they touch (no tests-first, no red runs); the fast gates once (typecheck, the unit suite) — the heavy checks, the review phase and the verifier are **skipped** and marked `skipped (poc)` in the phase table.
 - **Deliver**: a **draft** PR titled `POC: …` whose body opens with the line that it is unreviewed and unverified, the assessment (better, worse, what it did to the rest), the decisions taken, and what promotion would still need. The ticket gets the PR link and the assessment, no AC evidence.
 - **Feedback** on a POC runs the try-out loop (`implement-feedback`) and nothing else: each item on the line's port as it lands, and when the user says the state is good a push and a PR-body update, still as draft.
@@ -127,7 +127,7 @@ State directory: `<project root>/.claude/implement/<slug>/`, `<slug>` = ticket k
 | `tests.md` | Phase 6 | AC→test mapping, proof that each test fails on its assertion, justified setup changes |
 | `review.md` | Phase 8 | The review on the intent and on the code, per round; with Satelles generated from `satelles/review.json` |
 | `evidence/` + `evidence.md` | Phase 9 | Images, videos, test logs; one row per criterion |
-| `pr.md` | Phase 11 | PR/MR URLs, sibling links, ticket actions, timing table |
+| `pr.md` | Phase 10, completed in 11 | PR/MR URLs, sibling links, ticket actions, timing table |
 | `feedback.md` | round 2 | Feedback items `F-n` with source, classification, decision, resolution |
 | `satelles/intent.json` | Phase 2, per-file assumptions added in 10 | Only with Satelles: the intent in the schema of Satelles' `change-intent` skill. Recorded per diff, key `d1-…` over merge base and head (*Satelles*) |
 | `satelles/plan.json` | Phase 4/5 | Only with Satelles, at M and L: the planned files in the schema of `plan-read`. Recorded per run, key = docsHash of `plan.md`, `contracts.md`, `feedback.md` |
@@ -143,10 +143,15 @@ Tooling (Paco's werkplaats) shows a run from these files. The headings, keys and
 **`state.md`, above the phase table**, one per line:
 
 ```
+Ticket: https://github.com/<owner>/<repo>/issues/<nr>
+Branch: <name>
+PR: <url>
 Size: M — touches server and screen (was S)
 Type: defect | change
 Round: 1 of 2
 ```
+
+`Ticket:` (the url, or the key of a Jira ticket) is there from the start: tooling takes the first ticket it finds in the file, so a link to another ticket further down must never come before it. `Branch:` and `PR:` follow as soon as they exist; with several repositories one line each.
 
 `Size:` starts with the class in force, then the reason in a few words, and the earlier class only after a change.
 
@@ -179,8 +184,8 @@ Round: 1 of 2
 ```
 
 - *Build*: `By` is `conversation` when the orchestrator builds, else the agent's role and model; `Status` is `todo`, `in-progress` or `done`.
-- *Rounds*: one row per round, also for the running one. In round 2 the rows 6–10 of the phase table go back to `todo` and run again; a row keeps its first `Start` and gets the new `End`.
-- *Open points*: only after round 2. `Source` is `review`, `evidence`, `comment` or `check`; `Decision` is empty while it waits for the user, then `fix`, `separate ticket: <url>` or `accepted: <reason>`.
+- *Rounds*: one row per round, also for the running one. `Start` and `End` are those of the whole round. In round 2 the rows 6–11 of the phase table go back to `todo` with empty times and then carry the times of round 2.
+- *Open points*: after round 2, and a check whose repair keeps failing in any round. `Source` is `review`, `evidence`, `comment` or `check`; `Decision` is empty while it waits for the user, then `fix`, `separate ticket: <url>` or `accepted: <reason>`; for a `check` only `fix` or `stopped`.
 - *Final checks*: `Result` is `running`, `passed` or `failed`; only rows of the last commit stay.
 - *What was missing*: ticked when the line is in the project rules, with the document between brackets.
 
@@ -195,7 +200,7 @@ Round: 1 of 2
 ] }
 ```
 
-Before the build, at every size: `node <directory of this file>/coverage-check.mjs <state dir>`. Exit 1 lists every criterion without a step or evidence; the build starts at exit 0. Without `node`, compare the two files by hand and say so in the note of row 5.
+Before the build, at every size (not for a POC): `node <directory of this file>/coverage-check.mjs <state dir>`. Exit 1 lists every criterion without a step or evidence; the build starts at exit 0. Without `node`, compare the two files by hand and say so in the note of row 5.
 
 **`tests.md`** has one table `| AC | Test | File | Red first |`; `Red first` is `yes — <the failing assertion>` or `no`. The row that shows a defect comes first.
 
@@ -208,12 +213,12 @@ Before the build, at every size: `node <directory of this file>/coverage-check.m
 | AC-1 | yes | src/notification.js:40 |
 
 ## Findings
-| # | Id | Part | Round | Severity | By | Status | Finding |
+| # | Part | Round | Severity | By | Status | Finding | Id |
 |---|---|---|---|---|---|---|---|
-| 1 | `bugs\|src/a.js\|error-hidden` | code | 1 | blocking | reviewer (opus) | resolved in round 1 (a1b2c3d) | An error is not reported |
+| 1 | code | 1 | blocking | reviewer (opus) | resolved in round 1 (a1b2c3d) | An error is not reported | `bugs\|src/a.js\|error-hidden` |
 ```
 
-A `|` inside a cell is written `\|`. `Covered` is `yes` or `no`. `Part` is `intent` for a finding of category `intent` (a criterion not built, or something built that nobody asked for) and `code` for every other category. `Round` is the round that found it. `Status` is `open`, `resolved in round <n> (<commit>)` or `dismissed by decision: <reason>`. `By` names the party and its model, or `orchestrator` when it read the diff itself.
+`Id` comes last because it holds `|`, written `\|`: a reader that splits on every `|` still gets the other columns right. Avoid it in the other cells. `Covered` is `yes` or `no`. `Part` is `intent` for a finding of category `intent` (a criterion not built, or something built that nobody asked for) and `code` for every other category. `Round` is the round that found it. `Status` is `open`, `resolved in round <n> (<commit>)` or `dismissed by decision: <reason>`. `By` names the party and its model, or `orchestrator` when it read the diff itself.
 
 **`evidence.md`** has one table `| AC | Kind | Files | Caption | Verdict | How |`: `Kind` is `image`, `video` or `test`, and `Verdict` starts with `pass`, `fail` or `not verified live`. For `test` the caption says in plain words what was tested and how many tests passed; that count never goes in the verdict.
 

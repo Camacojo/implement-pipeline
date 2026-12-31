@@ -9,6 +9,8 @@ import { join } from 'node:path';
 const EVIDENCE = ['image', 'test'];
 const CRITERION = /^\s*(?:[-*]|\d+[.)])\s+\**\s*AC-?\s?(\d+[a-z]?)\b/i;
 
+const MISPLACED = /^\s*(?:#+|\||\*\*)\s*\**\s*(AC-?\s?\d+[a-z]?)\b/i;
+
 const normalised = (id) => /^\s*AC-?\s?(\d+[a-z]?)\s*$/i.exec(id)?.[1].toLowerCase();
 
 const read = (dir, name, problems) => {
@@ -37,6 +39,10 @@ function check(dir) {
   const text = read(dir, 'coverage.json', problems);
   const rows = text === null ? null : rowsOf(text, problems);
   const wanted = new Set((spec ?? '').split('\n').map((line) => CRITERION.exec(line)?.[1].toLowerCase()).filter(Boolean));
+  for (const line of (spec ?? '').split('\n')) {
+    const id = normalised(MISPLACED.exec(line)?.[1] ?? '');
+    if (id && !wanted.has(id)) problems.push(`spec.md: AC-${id} must be a list item`);
+  }
   if (spec !== null && !wanted.size) problems.push('spec.md: no list item starts with an AC id');
   if (spec === null || !rows) return { problems, count: 0 };
 

@@ -20,7 +20,7 @@ All notable changes to the implement pipeline are recorded here. The format foll
   final checks and what was missing, for tooling that shows a run.
 - Review set per project (`implement-review`, item 0): project docs may say which changes get no reviewer and how many the
   others get. Without such a rule nothing changes.
-- After the merge (PIPELINE.md ground rule 18, `implement-deliver` step 8): `state.md` keeps a checklist of what still has
+- After the merge (PIPELINE.md ground rule 18, `implement-deliver` Phase 11): `state.md` keeps a checklist of what still has
   to happen once the PR is merged (a deploy to follow, a ticket transition, a check planned for later). Whoever does a
   step ticks it; tooling such as Paco's werkplaats keeps the ticket open until the list is done.
 - Early check of the Satelles files (PIPELINE.md → *Satelles*, *Check*): `satelles.sh check <intent|plan|review>` runs
@@ -54,7 +54,7 @@ All notable changes to the implement pipeline are recorded here. The format foll
 - Assumptions and "leave as is" choices are visible at every checkpoint. A "leave as is" option states its
   consequence and comes with the option to make it consistent; the plan lists assumptions and deliberately
   unchanged behaviour as an item of its own, presented first at the plan checkpoint, and again in a block
-  before the PR question and in the PR body.
+  in the final report and in the PR body.
 - A counter-question from the user at a spec question is answered in text first, and asked again with the
   option that follows from it, before the planner starts.
 - Project setting `Plan checkpoint: always | on deviation` (PIPELINE.md ground rule 4, default `always`). With
