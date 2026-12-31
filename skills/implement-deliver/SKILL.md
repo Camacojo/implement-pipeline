@@ -1,6 +1,6 @@
 ---
 name: implement-deliver
-description: Phases 10–11 of the implement pipeline — inside the round, open the PR per project convention or update the same one, without a question, and watch its checks; when the rounds are over, run the heavy checks on the last commit, attach the evidence to the ticket, move it to its "PR ready" status and list what remains after the merge. Also finishes the open steps after a merge, including the line for the project rules on what the run missed. Triggers on "/implement-deliver <slug>".
+description: Phases 10–11 of the implement pipeline — inside the round, open the PR per project convention or update the same one, without a question, and watch its checks; when the rounds are over, run the heavy checks on the last commit, attach the evidence to the ticket, move it to its "PR ready" status and list what remains after the merge; in the user's own projects also merge when every check passes. Also finishes the open steps after a merge, including the line for the project rules on what the run missed. Triggers on "/implement-deliver <slug>".
 allowed-tools: AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
@@ -38,10 +38,10 @@ Starts when the round has ended, no point is open and the PR's checks are green.
 
 ## Merge
 
-By project kind (PIPELINE.md → *Project kind*):
+Per PR, by the kind of the repository it goes to. Look that kind up now in the user's own instructions, not in `state.md` or the repository (PIPELINE.md → *Project kind*). For both kinds: the heavy checks passed on exactly the commit that is merged, and a POC or draft is not merged.
 
 - **Client project, or kind unknown:** stop here. Never merge on your own accord, also not after a colleague's approval or with `PR pre-approved: yes`; only when the user asks for the merge of this PR.
-- **Own project:** merge in the project's merge style, when all of these hold: every PR check and heavy check passed on exactly the commit that is merged, no blocking point, open risk or decision to confirm is left, and the user's yes covers it (`PR pre-approved: yes`) or the user notices nothing of the change. Without that yes, ask once. A change the table's *always a question* list names needs a yes that named it.
+- **Own project:** merge in the project's merge style, when all of these hold: every PR check passed too, no blocking point, open risk or decision to confirm is left, a required code approval is there, the user did not ask to see the PR first, and the user's yes covers it (*Where a yes comes from*) or the user notices nothing of the change. Without that yes, ask once. A change the table's *always a question* list names needs a yes that named it.
 
 Releasing and further ticket transitions happen only when the user asks (use the project's release skill if there is one).
 
