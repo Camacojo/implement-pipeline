@@ -6,6 +6,18 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Rounds (PIPELINE.md → *Rounds*): build, review, evidence and pull request are one round, at most two per run. After
+  round 2 the user decides per open point: fix, separate ticket or accept. The PR opens inside the round without a
+  question and round 2 updates the same one.
+- Who reviews (PIPELINE.md → *Who reviews*): one definition of visible work. At size S, in every project, visible work
+  and documentation only get no reviewer, everything else gets one. A reviewer is at least as strong as the builder.
+- The review has two parts, first on the intent (everything asked is built, nothing extra), then on the code.
+- Coverage check before the build at every size (`coverage-check.mjs`, `coverage.json`): each criterion has a plan step
+  and an evidence kind, `image` for a visible change and `test` for logic.
+- `satelles.sh map <repo>`: the planner starts from the architecture map of Satelles at M and L.
+- What the run missed (ground rule 19): what a run had to guess or ask becomes one line in the project rules after the merge.
+- *What the run records* (PIPELINE.md): the literal form of size, round, builders, coverage, review, evidence, open points,
+  final checks and what was missing, for tooling that shows a run.
 - Review set per project (`implement-review`, item 0): project docs may say which changes get no reviewer and how many the
   others get. Without such a rule nothing changes.
 - After the merge (PIPELINE.md ground rule 18, `implement-deliver` step 8): `state.md` keeps a checklist of what still has
@@ -45,11 +57,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   before the PR question and in the PR body.
 - A counter-question from the user at a spec question is answered in text first, and asked again with the
   option that follows from it, before the planner starts.
-- The PR question comes prepared: local commits and the PR body are ready before it is asked. In Paco the plan
-  checkpoint asks whether the PR may be created without a further question once everything is green.
 - Project setting `Plan checkpoint: always | on deviation` (PIPELINE.md ground rule 4, default `always`). With
   `on deviation` an approved spec at size M or L also releases the plan: the run asks only when the plan changes
-  behaviour, permissions, secrets, data or costs the spec does not name. The PR pre-approval moves to the spec checkpoint.
+  behaviour, permissions, secrets, data or costs the spec does not name.
 - Project setting `Human code approval: required | optional` (Phase 0, workflow). With `required` the PR
   opens as a draft, the user reviews it in Satelles (or on the platform) from the findings of `review.md`
   listed with their resolution in the PR body, and only an approval on the current head commit releases the
@@ -73,14 +83,23 @@ All notable changes to the implement pipeline are recorded here. The format foll
 - Try-out loop in implement-feedback: feedback the user judges by trying it is built item by item and served
   on the line's port at once; review, the full gates, verification and delivery run once, when the user says
   the state is good.
-- Size class S-presentational (styles, markup, copy, constants): no reviewer agent, the orchestrator's
-  self-check is the review.
 - Ground rule 16: keep output out of the context (gate output to files, only touched specs while building,
   rebase before the gates, files read in ranges), since a run's cost is mostly cache re-reads.
 - The pipeline's own agent types `implement-builder`, `implement-reviewer` and `implement-verifier`, with
   smaller tool sets and start contexts than `general-purpose`.
 
+### Removed
+- Size class S-presentational: it is size S with visible work.
+- The question whether the PR may be opened.
+
 ### Changed
+- Phase 10 is the pull request and phase 11 the final checks and hand-over; the table keeps its twelve rows.
+- Heavy checks (long walkthroughs, slow or queued suites, what the project requires before a merge) run only on the last
+  commit, in phase 11. Phase 9 runs only the part that shows the criteria.
+- A defect starts with the test that shows it at every size. At M and L the questions come once, before the specification.
+- The size is corrected when the intent turns out larger or smaller, and the run takes the route of the new size.
+- At size S there is no plan and no map in Satelles, and no second reviewer next to the first.
+- `review.md` generated from `satelles/review.json` has the coverage per criterion and a part, round and severity per finding.
 - Every developer runs on `sonnet`, also for the core logic and fix rounds (PIPELINE.md → *Agent roster*). The agent types
   `implement-builder` and `implement-verifier` carry `model: sonnet`; the planner gets the strongest model explicitly and
   the reviewers stay as they were. Fewer tokens on the strongest model; the review is the safety net.
@@ -96,9 +115,7 @@ All notable changes to the implement pipeline are recorded here. The format foll
 - A change that skips existing audit, logging, events or listeners is a blocking review finding, and its fix
   restores the old behaviour completely. A new write path next to one that logs counts as a logging change
   for the decision to run the built-in `code-review` skill.
-- Size S: the orchestrator builds and takes the evidence itself, without a dev or verifier agent. Its review
-  is one `sonnet` reviewer in one round; the orchestrator checks the fixes. The strongest model reviews only
-  changes to the data contract, security or concurrency.
+- Size S: the orchestrator builds, takes the evidence and checks the fixes itself, without a dev or verifier agent.
 - Triage picks the smallest size class that fits; explorers and the designer run on `sonnet`.
 - Evidence is opened from copies in `~/Documents/implement-evidence/<repo>/<slug>/<round>/`, so the user can
   still look at it after the worktree is removed or the evidence is re-taken.

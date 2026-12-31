@@ -72,7 +72,7 @@ test('runs nothing when imported', () => {
 });
 
 test('exports the fields only the pipeline knows', () => {
-  assert.deepEqual(withModule('(m) => m.PIPELINE_ONLY'), ['blocking', 'by', 'decision']);
+  assert.deepEqual(withModule('(m) => m.PIPELINE_ONLY'), ['blocking', 'by', 'decision', 'round']);
 });
 
 test('lists every problem of a review', () => {
@@ -137,13 +137,47 @@ test('records without pipeline fields and dismissed findings and fills in the sh
   assert.equal(JSON.parse(read('review.json')).findings[0].resolved.commit, 'abc123');
 });
 
+test('leaves the intent part of the review out of what Satelles gets', () => {
+  write('review.json', { intent: [{ ac: 'AC-1', covered: true, where: 'a.js' }], findings: [finding('a', { round: 2 })] });
+  const result = run('record', 'review.json', 'out.json', 'abc123');
+  assert.equal(result.status, 0, result.stderr);
+  const recorded = JSON.parse(read('out.json'));
+  assert.deepEqual(Object.keys(recorded), ['findings']);
+  assert.equal('round' in recorded.findings[0], false);
+});
+
+test('keeps the intent part when it fills in the sha', () => {
+  const intent = [{ ac: 'AC-1', covered: true, where: 'a.js' }];
+  write('review.json', { intent, findings: [finding('a', { resolved: { round: 1, commit: 'HEAD' } })] });
+  assert.equal(run('record', 'review.json', 'out.json', 'abc123').status, 0);
+  assert.deepEqual(JSON.parse(read('review.json')).intent, intent);
+});
+
+test('reports an intent part it cannot read', () => {
+  assert.deepEqual(problemsOf({ intent: {}, findings: [] }), ['$.intent: must be an array of { ac, covered, where }']);
+  assert.deepEqual(problemsOf({ intent: [{ covered: 'yes' }], findings: [] }), [
+    '$.intent[0].ac: missing',
+    '$.intent[0].covered: missing; needs true or false',
+  ]);
+});
+
+test('shows per criterion the coverage and per finding its part and round', () => {
+  write('review.json', {
+    intent: [{ ac: 'AC-1', covered: true, where: 'a.js:1' }, { ac: 'AC-2', covered: false }],
+    findings: [finding('a', { category: 'intent', round: 2 })],
+  });
+  const { stdout } = run('md', 'review.json');
+  assert.ok(stdout.includes('| AC-1 | yes | a.js:1 |\n| AC-2 | no |  |'), stdout);
+  assert.ok(stdout.includes('| 1 | `intent\\|a.js\\|a` | intent | 2 | blocking | codex | open |'), stdout);
+});
+
 test('shows a good review as markdown, also when started through a symlink', () => {
   write('review.json', { findings: [finding('a')] });
   symlinkSync(SCRIPT, join(root, 'linked.mjs'));
   for (const script of [SCRIPT, join(root, 'linked.mjs')]) {
     const result = node([script, 'md', 'review.json']);
     assert.equal(result.status, 0, result.stderr);
-    assert.ok(result.stdout.includes('| 1 | `bug\\|a.js\\|a` | yes | codex | open |'), result.stdout);
+    assert.ok(result.stdout.includes('| 1 | `bug\\|a.js\\|a` | code | 1 | blocking | codex | open |'), result.stdout);
   }
 });
 
