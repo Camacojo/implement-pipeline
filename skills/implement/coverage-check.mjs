@@ -9,7 +9,7 @@ import { join } from 'node:path';
 const EVIDENCE = ['image', 'test'];
 const CRITERION = /^\s*(?:[-*]|\d+[.)])\s+\**\s*AC-?\s?(\d+[a-z]?)\b/i;
 
-const MISPLACED = /^\s*(?:#+|\||\*\*)\s*\**\s*(AC-?\s?\d+[a-z]?)\b/i;
+const MISPLACED = /^\s*(?:#+|\|)?\s*\**\s*(AC-?\s?\d+[a-z]?)\b/i;
 
 const normalised = (id) => /^\s*AC-?\s?(\d+[a-z]?)\s*$/i.exec(id)?.[1].toLowerCase();
 

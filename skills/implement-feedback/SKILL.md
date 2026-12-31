@@ -14,7 +14,7 @@ A failed check on the PR is not feedback but a repair (`implement-deliver` Phase
 
 1. **Locate the run.** Resolve the argument (slug, ticket key or PR URL) to a state directory; read `Round:` in `state.md` (PIPELINE.md → *Rounds*).
    - **Round 1 is over:** this is round 2. Start it as PIPELINE.md → *Rounds* describes.
-   - **Round 2 is over:** there is no third. Collect and classify as below, then put the points to the user in one AskUserQuestion with **Fix**, **Separate ticket** and **Accept** per point, recorded under `## Open points`; a comment in which the user already decided is not asked back. Only *Fix* goes through the delta run, within round 2.
+   - **Round 2 is over:** there is no third. Collect and classify as below, then put the points to the user in one AskUserQuestion with **Fix**, **Separate ticket** and **Accept** per point, recorded under `## Open points`; a comment in which the user already decided is not asked back. Only *Fix* goes through the delta run, within round 2, with the rows 6–11 of the phase table reopened.
    - **A POC** has no rounds: go to the *Try-out loop*.
    - **The run has not opened its PR yet:** the feedback joins the round that is running.
 2. **Collect feedback** from every source and record each item as `F-n` in `feedback.md` with source, author, verbatim quote, location (file/line, AC, ticket):
@@ -47,7 +47,7 @@ While the loop is open, no full suite, no reviewer and no verifier are started; 
 
 Triggered by the user's decision (`/implement-feedback <slug> promote` or the equivalent in words). This is round 1 of the real run, over the whole branch and not per item:
 
-1. Complete `spec.md` (ACs for what the POC shows and what feedback changed) and `contracts.md`/`plan.md` (the interfaces the POC added), with one checkpoint for both; size the branch as a normal run.
+1. Remove `mode: poc` from `state.md`, set `Round: 1 of 2`, and complete `spec.md` (ACs for what the POC shows and what feedback changed) and `contracts.md`/`plan.md` (the interfaces the POC added), with one checkpoint for both; size the branch as a normal run.
 2. `implement-build` Phase 6 for the ACs whose interface now exists (tests-first, minimal set per AC), Phase 7 for what the tests expose; the fast gates.
 3. `implement-review` on the full diff against the base branch, exported as `diff-promote.patch`; `implement-verify` for every AC after the gates.
 4. `implement-deliver` in update mode: title without `POC:`, body in the normal form, the PR taken out of draft (`gh pr ready`), ticket evidence per AC.
