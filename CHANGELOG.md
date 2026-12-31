@@ -8,8 +8,10 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ### Added
 - Provider sheets (`skills/implement/providers/claude.md`, `codex.md`; PIPELINE.md → *Providers*): the rules no longer
   name a model or a tool. They use three strengths (light, standard, strong), roles and named actions; the sheet of the
-  provider says which model and tool that is, and what replaces what it lacks. Phases, files, checkpoints, reviews and
-  merge rules are unchanged. An independent code review is never replaced by the author's own reading.
+  provider says which model and tool that is, and what replaces what it lacks. Phases, files, checkpoints,
+  who reviews and merge rules are unchanged. New: an independent code review is never replaced by the author's own
+  reading (without one the PR stays a draft and the user decides), and a plan review that was not independent is said
+  so. Paco mode is recognised by `PACO_GESPREK` instead of a tool name.
 - Intent and review in Satelles before there is a diff (PIPELINE.md → *Satelles*, *Early* and *Link*): `satelles.sh early
   <intent|review>` records them for the run right after they are written and after every change, `satelles.sh link` ties
   the latest version to the diff of the commit before the push. An older Satelles skips the first and records with the

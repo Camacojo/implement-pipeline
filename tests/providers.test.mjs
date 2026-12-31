@@ -11,11 +11,11 @@ const read = (...parts) => readFileSync(join(...parts), 'utf8');
 const HEADINGS = ['Strengths', 'Roles', 'Actions', 'Practical'];
 const NAMES = new RegExp([
   'claude', 'anthropic', 'codex', 'openai', 'chatgpt', 'gemini',
-  'haiku', 'sonnet', 'opus', 'fable', 'luna', 'astra', '\\bsol\\b', '\\bgpt-',
+  'haiku', 'sonnet', 'opus', 'fable', 'luna', 'astra', 'terra', '\\bsol\\b', '\\bgpt-',
   'AskUserQuestion', 'SendMessage', 'TaskStop', 'WebSearch', 'WebFetch', 'run_in_background',
-  'Agent tool', 'Agent call', 'Skill tool', 'chrome', 'Artifact tool', 'isolation: worktree', 'mcp__', 'playwright',
+  'Agent tool', 'Agent call', 'Task tool', 'subagent', 'Skill tool', 'chrome', 'Artifact tool', 'isolation: worktree', 'mcp__', 'playwright',
   'general-purpose', '`Explore`', '`Plan`', '`Read`', 'built-in', '`frontend-design`',
-  '`implement-(?:builder|reviewer|verifier)`', '/clear',
+  'implement-(?:builder|reviewer|verifier)', '/clear',
 ].join('|'), 'i');
 // Names of files and folders that every provider reads.
 const SHARED = /CLAUDE\.md|\.claude\/(?:implement|skills)\b/g;
@@ -69,9 +69,9 @@ test('no point on a sheet is left empty', () => {
 
 test('the rules refer to the actions by the names on the sheets', () => {
   const providers = section(read(SKILLS, 'implement', 'PIPELINE.md'), 'Providers');
-  for (const [action] of rows(read(SHEETS, 'claude.md'), 'Actions')) {
-    assert.ok(providers.includes(`*${action}*`), action);
-  }
+  const line = providers.split('\n').find((text) => text.startsWith('- **Actions**'));
+  const named = [...line.matchAll(/(?<!\*)\*([^*]+)\*(?!\*)/g)].map(([, action]) => action);
+  assert.deepEqual(named, rows(read(SHEETS, 'claude.md'), 'Actions').map(([action]) => action));
 });
 
 test('the sheet of Claude holds every name the rules used before', () => {
