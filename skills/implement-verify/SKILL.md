@@ -4,7 +4,7 @@ description: Phase 9 of the implement pipeline — per acceptance criterion the 
 allowed-tools: Agent, Read, Grep, Glob, Bash, Edit, Write
 ---
 
-Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. Requires `spec.md` (ACs), `coverage.json` (the evidence kind per AC) and the project's "how to run / verify" docs; delta mode (from `implement-feedback`) verifies only the ACs marked in `feedback.md` plus a regression note for the rest. Writes `evidence/` and `evidence.md`.
+Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first, then the sheet of your provider it points to. Requires `spec.md` (ACs), `coverage.json` (the evidence kind per AC) and the project's "how to run / verify" docs; delta mode (from `implement-feedback`) verifies only the ACs marked in `feedback.md` plus a regression note for the rest. Writes `evidence/` and `evidence.md`.
 
 ## Phase 9 — Verification with evidence
 
@@ -19,7 +19,7 @@ A criterion gets one of the two. No image is made of something an image cannot p
 
 M/L: brief a **fresh** verifier agent with `spec.md`, `coverage.json`, the relevant project-docs sections (environment, URLs, test accounts, tooling) and the rules below. It shows every AC in scope as a user or client would meet it:
 
-- UI: the real application via Playwright (MCP browser tools or a standalone script) against the project's local/test environment and test accounts.
+- UI: the real application, driven in a browser (provider sheet, *Drive the application*, or the project's own script), against the project's local/test environment and test accounts.
 - API/service: the test result; a real HTTP call with request and response where the tests do not cross the real boundary.
 - CLI/batch/other: the test result, or the captured output of one run.
 

@@ -4,7 +4,7 @@ description: Process feedback on a PR or on test results for a change delivered 
 allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Skill
 ---
 
-Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. This skill needs an existing run: a state directory with `spec.md`, `plan.md` and, at M and L, `contracts.md` (at S the contract delta below goes in `plan.md`). Without one, stop and say which run is missing (a change not built with the pipeline first needs `implement-spec` to reconstruct spec and ACs from the PR).
+Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first, then the sheet of your provider it points to. This skill needs an existing run: a state directory with `spec.md`, `plan.md` and, at M and L, `contracts.md` (at S the contract delta below goes in `plan.md`). Without one, stop and say which run is missing (a change not built with the pipeline first needs `implement-spec` to reconstruct spec and ACs from the PR).
 
 A failed check on the PR is not feedback but a repair (`implement-deliver` Phase 10, step 4).
 
@@ -14,7 +14,7 @@ A failed check on the PR is not feedback but a repair (`implement-deliver` Phase
 
 1. **Locate the run.** Resolve the argument (slug, ticket key or PR URL) to a state directory; read `Round:` in `state.md` (PIPELINE.md → *Rounds*).
    - **Round 1 is over:** this is round 2. Start it as PIPELINE.md → *Rounds* describes.
-   - **Round 2 is over:** there is no third. Collect and classify as below, then put the points to the user in one AskUserQuestion with **Fix**, **Separate ticket** and **Accept** per point, recorded under `## Open points`; a comment in which the user already decided is not asked back. Only *Fix* goes through the delta run, within round 2, with the rows 6–11 of the phase table reopened.
+   - **Round 2 is over:** there is no third. Collect and classify as below, then put the points to the user in one question with **Fix**, **Separate ticket** and **Accept** per point, recorded under `## Open points`; a comment in which the user already decided is not asked back. Only *Fix* goes through the delta run, within round 2, with the rows 6–11 of the phase table reopened.
    - **A POC** has no rounds: go to the *Try-out loop*.
    - **The run has not opened its PR yet:** the feedback joins the round that is running.
 2. **Collect feedback** from every source and record each item as `F-n` in `feedback.md` with source, author, verbatim quote, location (file/line, AC, ticket):
@@ -36,7 +36,7 @@ Round 2 on behaviour the user judges by trying it — interaction, motion, feel,
 
 1. **Serve the branch.** Start (or keep) the project's server on the line's own port from the working copy, so a rebuild is what the user sees (`PIPELINE.md` → *Environment*, rebuild awareness). Name the URL once.
 2. **Build item by item.** Each item is built in its own small step (the orchestrator itself for XS, otherwise one developer with one item per brief); the step ends when the item's own unit tests are green and the bundle is rebuilt — not when the suite, the review or the verifier is done. Then report one line: `Item F-n is on <url>: <what to try, where>`. Items that arrive while a step runs are queued, not merged into the running brief.
-3. **Take the next feedback.** The user tries, and new items come in the same way (intake steps 2–3, no checkpoint table). Classification is stated, not asked. A question the build raises (direction of a gesture, a threshold, which blocks take part) goes to the user at once, in one AskUserQuestion, with the orchestrator's default already built so the user judges the result rather than the description.
+3. **Take the next feedback.** The user tries, and new items come in the same way (intake steps 2–3, no checkpoint table). Classification is stated, not asked. A question the build raises (direction of a gesture, a threshold, which blocks take part) goes to the user at once, in one question, with the orchestrator's default already built so the user judges the result rather than the description.
 4. **Close the loop when the user says the state is good** (or asks for the PR). Only then: one review of the whole round's diff, one gate run, the evidence of the affected ACs, one delivery. However many items passed, the loop is one round. The round section of the PR lists the items in the order they landed.
 
 While the loop is open, no full suite, no reviewer and no verifier are started; a run that was already started finishes but is not repeated. The timing table of the round records the loop as one phase with the number of items and the time from each item's arrival to its `is on` line.

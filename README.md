@@ -1,6 +1,6 @@
 # implement-pipeline
 
-A Claude Code plugin that turns a ticket or a description into a reviewed, verified pull request, in twelve phases with explicit user checkpoints and a resumable state directory. Build, review, evidence and pull request are one round; a run has at most two, and after that the user decides per open point.
+Skills for coding agents that turn a ticket or a description into a reviewed, verified pull request, in twelve phases with explicit user checkpoints and a resumable state directory. Build, review, evidence and pull request are one round; a run has at most two, and after that the user decides per open point.
 
 | Skill | Phases |
 |---|---|
@@ -13,11 +13,24 @@ A Claude Code plugin that turns a ticket or a description into a reviewed, verif
 | `implement-deliver` | 10 pull request, inside the round · 11 heavy checks on the last commit, ticket comment and status, what remains after the merge |
 | `implement-feedback` | round 2: PR comments and test results through the same pipeline |
 
-The ground rules, the rounds, the state directory contract (what tooling can read from a run: *What the run records*), the size classes and the agent roster live in `skills/implement/PIPELINE.md`. Every phase skill can also be invoked on its own.
+The ground rules, the rounds, the state directory contract (what tooling can read from a run: *What the run records*), the size classes and the agent roster live in `skills/implement/PIPELINE.md`. They name no model or tool. Every phase skill can also be invoked on its own.
 
 ## Nothing project-specific lives here
 
 The skills contain no conventions of any project. Everything they need (code style, language, branch names, PR format, test commands, review checklist, ticket workflow, how to run the app) is read from the project's own agent docs: `CLAUDE.md` / `AGENTS.md` at the project root and in sub-projects. Phase 0 checks those docs for twelve topics and proposes additions where they are missing, so the first run in a new project is mostly a documentation round.
+
+## One set of rules, a sheet per provider
+
+The rules say what must happen, by which role and at which strength (light, standard, strong). Which model and which tool that is stands on one short sheet per provider in `skills/implement/providers/`:
+
+| | Claude | Codex |
+|---|---|---|
+| Planning, building, evidence | a fresh agent per role | the conversation itself |
+| Plan review | a fresh agent | the conversation itself, recorded as not independent |
+| Code review | a fresh agent | a new session with only the brief |
+| Long work | in the background | waited for in the turn |
+
+A new provider is one new file with the same points; `tests/providers.test.mjs` checks that every sheet answers all of them and that the rules name no provider.
 
 ## Your own projects and those of others
 
@@ -25,7 +38,7 @@ Every repository counts as a **client** project: you approve the specification a
 
 ## Install
 
-As a plugin (updates via `/plugin update`):
+In Claude Code, as a plugin (updates via `/plugin update`):
 
 ```
 /plugin marketplace add Camacojo/implement-pipeline
@@ -43,9 +56,11 @@ for d in ~/implement-pipeline/skills/*; do ln -s "$d" ~/.claude/skills/$(basenam
 
 Do not install both ways at once.
 
+In Codex: link the same folders into `~/.codex/skills/`.
+
 ## Dashboard
 
-`node tools/dashboard/server.js` starts a local page on http://127.0.0.1:4680 that follows every run: phase track, agents with their latest output, files touched per step, and all documents of the run. See `tools/dashboard/README.md`.
+`node tools/dashboard/server.js` starts a local page on http://127.0.0.1:4680 that follows every run: phase track, agents with their latest output, files touched per step, and all documents of the run. It reads agents and files from Claude Code's transcripts; a run on another provider shows its phases and documents only. See `tools/dashboard/README.md`.
 
 ## Tests
 
@@ -65,9 +80,9 @@ version string in the manifests changes, so pushing commits alone reaches nobody
 
 ## What the pipeline expects from the environment
 
-- Claude Code with the Agent tool (the pipeline briefs fresh agents for planning, plan review, test authoring, development, code review and verification).
+- A coding agent with a sheet in `skills/implement/providers/`: Claude Code or Codex. Fresh agents for planning, plan review, test authoring, development, code review and verification are used where the provider has them.
 - Access to the ticket system where the project uses one (for example a Jira MCP server, `gh` for GitHub issues) and to the code host CLI (`gh` or `glab`) for pull requests and CI status.
-- A way to drive the application for evidence: a Playwright MCP server or a local Playwright install for UIs, HTTP access for APIs.
+- A way to drive the application for evidence: browser tools (a Playwright MCP server or a local Playwright install) for UIs, HTTP access for APIs.
 - The project's local test environment as described in its docs.
 - Optional: [Satelles](https://github.com/Camacojo/satelles). When it is installed (`SATELLES_DIR` or `satelles` on the PATH), the run records its intent, plan, file notes and review in Satelles' format so Satelles opens the PR without deriving them itself, and reads the user's judgments there back as feedback (`skills/implement/PIPELINE.md` → *Satelles*).
 

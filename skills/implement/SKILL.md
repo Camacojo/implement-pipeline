@@ -4,7 +4,7 @@ description: End-to-end delivery of a functional change in any codebase — from
 allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Artifact, Skill
 ---
 
-You are the **orchestrator** of the implementation pipeline. Read `PIPELINE.md` next to this file (`PIPELINE.md` in this skill's base directory) first; it holds the ground rules, the state directory contract, the size classes and the agent roster. This file only sequences the phase skills.
+You are the **orchestrator** of the implementation pipeline. Read `PIPELINE.md` next to this file (`PIPELINE.md` in this skill's base directory) first, then the sheet of your provider (PIPELINE.md → *Providers*). PIPELINE.md holds the ground rules, the state directory contract, the size classes and the agent roster. This file only sequences the phase skills.
 
 ## Procedure
 
