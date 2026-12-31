@@ -19,6 +19,10 @@ The ground rules, the rounds, the state directory contract (what tooling can rea
 
 The skills contain no conventions of any project. Everything they need (code style, language, branch names, PR format, test commands, review checklist, ticket workflow, how to run the app) is read from the project's own agent docs: `CLAUDE.md` / `AGENTS.md` at the project root and in sub-projects. Phase 0 checks those docs for twelve topics and proposes additions where they are missing, so the first run in a new project is mostly a documentation round.
 
+## Your own projects and those of others
+
+Every repository counts as a **client** project: you approve the specification and the plan, and you merge. Name the repositories that are yours alone in your own global agent instructions, not in the repository; there a yes to building also covers the PR and the merge. See *Project kind* in `skills/implement/PIPELINE.md`.
+
 ## Install
 
 As a plugin (updates via `/plugin update`):

@@ -67,4 +67,4 @@ Scope for the phase skills is the set of ACs marked in `feedback.md` (defects â†
 
 Questions are answered in their threads during step 4 with the approved text; out-of-scope items become tickets only when the user said so in the checkpoint.
 
-Print the round's timing table. Stop; further feedback comes in with the same command and, after round 2, is decided per point.
+Then the merge by project kind (`implement-deliver` â†’ *Merge*). Print the round's timing table. Stop; further feedback comes in with the same command and, after round 2, is decided per point.
