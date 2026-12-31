@@ -6,6 +6,10 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Intent and review in Satelles before there is a diff (PIPELINE.md → *Satelles*, *Early* and *Link*): `satelles.sh early
+  <intent|review>` records them for the run right after they are written and after every change, `satelles.sh link` ties
+  the latest version to the diff of the commit before the push. An older Satelles skips the first and records with the
+  second, as before.
 - Project kind (PIPELINE.md → *Project kind*): `own` or `client`, named in the user's own instructions, unknown is client.
   It decides which checkpoints lapse, how many reviewers M and L get, and who merges. In an own project the run merges
   itself when every check passes and the user's yes covers it; in a client project never on its own accord. An approved

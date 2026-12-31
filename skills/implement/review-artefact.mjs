@@ -3,6 +3,7 @@
 //
 //   review-artefact.mjs record <review.json> <out> [sha]  the findings Satelles takes: without the pipeline-only fields;
 //                                                    a resolved commit "HEAD" becomes sha, also in review.json
+//   review-artefact.mjs draft <review.json> <out>   the same before that commit: HEAD stays
 //   review-artefact.mjs md <review.json>             review.md as a view of the file
 //   review-artefact.mjs feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]
 //                                                    the user's judgments and comments in Satelles on one change
@@ -84,6 +85,10 @@ function record(input, out, sha) {
     for (const f of pending) f.resolved.commit = sha;
     writeFileSync(input, `${JSON.stringify({ ...readJson(input), findings: all }, null, 2)}\n`);
   }
+  writeFindings(all, out);
+}
+
+function writeFindings(all, out) {
   const { findings } = forSatelles(all);
   writeFileSync(out, `${JSON.stringify({ findings }, null, 2)}\n`);
   process.stdout.write(`${findings.length} findings to record\n`);
@@ -151,6 +156,7 @@ function feedback(judgmentsFile, commentsFile, number, reviewFile, since) {
 
 function main([cmd, ...args]) {
   if (cmd === 'record' && (args.length === 2 || args.length === 3)) record(...args);
+  else if (cmd === 'draft' && args.length === 2) writeFindings(findingsOf(args[0]), args[1]);
   else if (cmd === 'md' && args.length === 1) md(...args);
   else if (cmd === 'feedback' && args.length >= 3) {
     const at = args.indexOf('--since');
@@ -158,7 +164,7 @@ function main([cmd, ...args]) {
     if (args.length > 4 || (at >= 0 && !since)) fail('usage: feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]');
     feedback(args[0], args[1], args[2], args[3], since);
   } else {
-    process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]\n');
+    process.stderr.write('usage: review-artefact.mjs record <review.json> <out> [sha] | draft <review.json> <out> | md <review.json> | feedback <judgments.json> <comments.json> <number> [review.json] [--since <date>]\n');
     process.exit(2);
   }
 }
