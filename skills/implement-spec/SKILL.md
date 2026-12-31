@@ -4,7 +4,7 @@ description: Phases 0–3 of the implement pipeline — project-knowledge check 
 allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, Artifact, WebSearch, WebFetch
 ---
 
-Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. This skill covers phases 0–3 and writes `state.md`, `spec.md`, `coverage.json` and `design.md` in the state directory.
+Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first, then the sheet of your provider it points to. This skill covers phases 0–3 and writes `state.md`, `spec.md`, `coverage.json` and `design.md` in the state directory.
 
 ## Phase 0 — Project knowledge
 
@@ -23,7 +23,7 @@ Read `CLAUDE.md` / `AGENTS.md` at the root and in every sub-project, plus the do
 11. **Repository layout** — one repo or several, dependency order, what deploys separately.
 12. **Skill shadowing** — a project-local skill with the same name as one of the pipeline skills (`.claude/skills/implement*/`) shadows it. If one exists, move what is still relevant into the project docs and remove it (ask when tracked in git).
 
-For every topic that is missing or ambiguous: analyse code and history (linter configs, branch names, PR titles/bodies, test directories, CI config), draft a proposal, present all proposals together. Contradictory evidence (e.g. three branch-naming styles) is never resolved silently: ask via AskUserQuestion. Write approved answers into the project's docs (root or sub-project, in the docs' language) and record in `state.md` which docs were consulted and amended. When everything is covered, report `Project knowledge complete` in one line (in the user's language). Never skipped; cheap when the docs are complete.
+For every topic that is missing or ambiguous: analyse code and history (linter configs, branch names, PR titles/bodies, test directories, CI config), draft a proposal, present all proposals together. Contradictory evidence (e.g. three branch-naming styles) is never resolved silently: ask the user. Write approved answers into the project's docs (root or sub-project, in the docs' language) and record in `state.md` which docs were consulted and amended. When everything is covered, report `Project knowledge complete` in one line (in the user's language). Never skipped; cheap when the docs are complete.
 
 ## Phase 1 — Intake and triage
 
@@ -55,9 +55,9 @@ For every topic that is missing or ambiguous: analyse code and history (linter c
 
 ## Phase 2 — Specification
 
-1. **Current behaviour.** Read the relevant code; for M/L delegate the fan-out to an `implement-reviewer` agent (or `Explore` when the types are not installed) with concrete questions — **unless the orchestrator built or reviewed this area earlier in the same session and no context compaction has happened since** (a compaction leaves a summary, not the code; the shortcut then costs the whole files again in the orchestrator's context — PIPELINE.md → *Context budget*), in which case write what you already know into `spec.md` and skip the agent. An explorer that reports back what you wrote an hour ago costs a full agent for no new information. Record findings in `spec.md`.
+1. **Current behaviour.** Read the relevant code; for M/L delegate the fan-out to an explorer with concrete questions — **unless the orchestrator built or reviewed this area earlier in the same session and no context compaction has happened since** (a compaction leaves a summary, not the code; the shortcut then costs the whole files again in the orchestrator's context — PIPELINE.md → *Context budget*), in which case write what you already know into `spec.md` and skip the agent. An explorer that reports back what you wrote an hour ago costs a full agent for no new information. Record findings in `spec.md`.
 2. **Questions and assumptions.** A question is asked only when it is material (ground rule 5) and the ticket, the project docs and the code leave it open; the rest becomes a numbered assumption with a default. An assumption about a third-party service (API generation, model names, limits) is looked up in the vendor's current documentation and carries its source (ground rule 14).
-   - **M and L: before writing the specification**, all questions in one AskUserQuestion, once; wait for the answers and record them under `## Questions`. Nothing open: no question.
+   - **M and L: before writing the specification**, all questions together, once; wait for the answers and record them under `## Questions`. Nothing open: no question.
    - **S:** no separate question round. A question that is really material goes into the checkpoint on spec and plan.
    - A question the project docs could have answered is noted under *What was missing* (ground rule 19).
    - **"Leave as is" is a choice with a consequence.** An option that keeps current behaviour next to the new rule states in plain words what it leaves behind (data that no longer matches, a path that still behaves the old way), and the option "make it consistent with the new rule" is always offered next to it. A chosen "leave as is" is recorded in `spec.md` under **Deliberately unchanged**, with that consequence, so the plan and PR checkpoints show it again.
@@ -74,7 +74,7 @@ For every topic that is missing or ambiguous: analyse code and history (linter c
 Otherwise record `skipped: no UI change` or `skipped: design supplied (<reference>)`.
 
 1. Brief a designer agent with the spec, the project's UI conventions and the constraint **reuse existing components and patterns**.
-2. Output, in order of preference per project docs and tooling: the project's design tool (e.g. Figma when configured), an HTML mockup via the Artifact tool, or an annotated screenshot of the existing screen. Load the `design` or `frontend-design` skill if available.
+2. Output, in order of preference per project docs and tooling: the project's design tool (e.g. Figma when configured), an HTML mockup (provider sheet, *Show a page*), or an annotated screenshot of the existing screen.
 3. Show it to the user, collect feedback, iterate until approved. Record reference and rounds in `design.md`; add the reference to `spec.md`.
 
 Mark phases 0–3 `done` (or `skipped`) with timestamps in `state.md` and hand over to `implement-plan`.

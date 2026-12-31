@@ -4,7 +4,7 @@ description: Phases 4–5 of the implement pipeline — a technical plan with in
 allowed-tools: Agent, AskUserQuestion, Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 ---
 
-Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first. Requires `spec.md`; standalone without one, write a minimal spec from the argument and say so. Writes `plan.md`, `contracts.md` and the steps in `coverage.json`.
+Read `PIPELINE.md` in the `implement` skill directory (`../implement/PIPELINE.md` relative to this skill's base directory) first, then the sheet of your provider it points to. Requires `spec.md`; standalone without one, write a minimal spec from the argument and say so. Writes `plan.md`, `contracts.md` and the steps in `coverage.json`.
 
 ## Phase 4 — Technical plan
 
@@ -45,7 +45,7 @@ Brief a **fresh** reviewer with `spec.md`, `coverage.json`, `contracts.md`, the 
 - Every AC covered by a step in `coverage.json` that really builds it, with the evidence that fits, and mapped to a test? **Per mapped test: can this assertion fail?** Name every test whose assertion restates its own fixture, or whose mechanism lives in a different unit than the file it is mapped to.
 - Contracts complete for the tests-first areas? Name every identifier a test author would have to invent, and every helper the contract *calls* but never defines.
 - A rule of the architecture or the review checklist violated? Name the rule.
-- An external integration (plan item 9) without a documentation source, or chosen against the vendor's current recommendation? The reviewer checks the vendor's documentation itself (WebSearch/WebFetch) rather than trusting the plan or its own memory, and treats a legacy or restricted endpoint for the models the spec names as **blocking**.
+- An external integration (plan item 9) without a documentation source, or chosen against the vendor's current recommendation? The reviewer checks the vendor's documentation itself rather than trusting the plan or its own memory, and treats a legacy or restricted endpoint for the models the spec names as **blocking**.
 - A missing edge case in the contract's own rules (precedence, ordering, empty and conflicting inputs), or a materially simpler approach?
 - Per finding: **blocking** (a test would be written against something wrong or missing) or **non-blocking**.
 
