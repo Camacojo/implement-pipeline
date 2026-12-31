@@ -55,9 +55,9 @@ Brief a **fresh** reviewer with `spec.md`, `coverage.json`, `contracts.md`, the 
 
 `node <implement dir>/coverage-check.mjs <state dir>` (PIPELINE.md → *What the run records*; not for a POC). Exit 1 names each criterion without a plan step or evidence: complete the plan, not only the file, and check again. No build starts before it passes, also when a later change of the spec added a criterion.
 
-## Checkpoint (always, also for S)
+## Checkpoint (also for S)
 
-**Exception: `Plan checkpoint: on deviation` in the project docs, size M or L, spec approved by the user.** Compare the plan with the approved spec first. Ask only when at least one of these holds, and then only about that point:
+**In a client project: always.** **In an own project** (PIPELINE.md → *Project kind*) at size S, when the checkpoint on the specification lapses, and at size M or L, when the user approved the spec or that checkpoint lapsed: compare the plan with the approved spec first. Ask only when at least one of these holds, and then only about that point:
 
 - the plan changes behaviour the user would notice and the spec does not name, or leaves out or reinterprets an AC;
 - it touches permissions, access or secrets, deletes or migrates data, sends something to others, or adds costs, a dependency or an external service, and the spec does not name that;

@@ -36,7 +36,14 @@ Starts when the round has ended, no point is open and the PR's checks are green.
 6. **What remains after the merge.** Write the steps as a checklist in `state.md` (PIPELINE.md ground rule 18): what the spec, the verification (`Open risks`, what could only be checked on a deployed environment) and the project docs ask for, and `- [ ] Add what was missing to the project rules` when `## What was missing` has a line. In round 2, bring the list up to date.
 7. **Report**, starting with what the user must check themselves: the **Decisions to confirm** from an unattended run and the **Open risks** from `evidence.md` (integrations not called for real), each with what to try; then what was built, the AC status, the review outcome, and **Deliberately unchanged and assumptions** with their consequence in plain words. Write `pr.md` (URLs, check status, ticket actions, round), mark every phase `done`, print the PR URL(s), the ticket link, the evidence locations and the per-phase timing table.
 
-Stop here. Merging, releasing and further ticket transitions happen only when the user asks (use the project's release skill if there is one). When the user asks for the merge, first check that the heavy checks passed on exactly the commit that is merged.
+## Merge
+
+By project kind (PIPELINE.md → *Project kind*):
+
+- **Client project, or kind unknown:** stop here. Never merge on your own accord, also not after a colleague's approval or with `PR pre-approved: yes`; only when the user asks for the merge of this PR.
+- **Own project:** merge in the project's merge style, when all of these hold: every PR check and heavy check passed on exactly the commit that is merged, no blocking point, open risk or decision to confirm is left, and the user's yes covers it (`PR pre-approved: yes`) or the user notices nothing of the change. Without that yes, ask once. A change the table's *always a question* list names needs a yes that named it.
+
+Releasing and further ticket transitions happen only when the user asks (use the project's release skill if there is one).
 
 ## After the merge
 

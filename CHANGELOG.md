@@ -6,6 +6,10 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Project kind (PIPELINE.md → *Project kind*): `own` or `client`, named in the user's own instructions, unknown is client.
+  It decides which checkpoints lapse, how many reviewers M and L get, and who merges. In an own project the run merges
+  itself when every check passes and the user's yes covers it; in a client project never on its own accord. An approved
+  spec releases the plan in an own project unless the plan deviates; this replaces the setting `Plan checkpoint`.
 - Rounds (PIPELINE.md → *Rounds*): build, review, evidence and pull request are one round, at most two per run. After
   round 2 the user decides per open point: fix, separate ticket or accept. The PR opens inside the round without a
   question and round 2 updates the same one.
@@ -57,9 +61,6 @@ All notable changes to the implement pipeline are recorded here. The format foll
   in the final report and in the PR body.
 - A counter-question from the user at a spec question is answered in text first, and asked again with the
   option that follows from it, before the planner starts.
-- Project setting `Plan checkpoint: always | on deviation` (PIPELINE.md ground rule 4, default `always`). With
-  `on deviation` an approved spec at size M or L also releases the plan: the run asks only when the plan changes
-  behaviour, permissions, secrets, data or costs the spec does not name.
 - Project setting `Human code approval: required | optional` (Phase 0, workflow). With `required` the PR
   opens as a draft, the user reviews it in Satelles (or on the platform) from the findings of `review.md`
   listed with their resolution in the PR body, and only an approval on the current head commit releases the
