@@ -1,19 +1,19 @@
 # implement-pipeline
 
-A Claude Code plugin that turns a ticket or a description into a reviewed, verified pull request, in eleven phases with explicit user checkpoints and a resumable state directory.
+A Claude Code plugin that turns a ticket or a description into a reviewed, verified pull request, in twelve phases with explicit user checkpoints and a resumable state directory. Build, review, evidence and pull request are one round; a run has at most two, and after that the user decides per open point.
 
 | Skill | Phases |
 |---|---|
 | `implement` | orchestrates the six phase skills below in order |
 | `implement-spec` | 0 project knowledge · 1 intake & triage · 2 specification · 3 design |
-| `implement-plan` | 4 technical plan with interface contracts · 5 plan review + checkpoint |
-| `implement-build` | 6 tests first (defects and known interfaces, developers start alongside) · 7 implementation + fast quality gates (suite, lint, types, the minute-long API script) |
-| `implement-review` | 8 code review (fresh reviewers, max two rounds) |
-| `implement-verify` | 9 the one run of the long regression scripts for the touched layers, with evidence per acceptance criterion |
-| `implement-deliver` | 10 PR decision · 11 PR, ticket comment and status |
-| `implement-feedback` | a feedback round (PR comments, test results) through the same pipeline |
+| `implement-plan` | 4 technical plan with interface contracts · 5 plan review, coverage check + checkpoint |
+| `implement-build` | 6 tests first (defects and known interfaces, developers start alongside) · 7 implementation + fast quality gates |
+| `implement-review` | 8 review, first on the intent, then on the code (nobody for small visible work, otherwise fresh reviewers) |
+| `implement-verify` | 9 evidence that fits each acceptance criterion: images for a visible change, the test result for logic |
+| `implement-deliver` | 10 pull request, inside the round · 11 heavy checks on the last commit, ticket comment and status, what remains after the merge |
+| `implement-feedback` | round 2: PR comments and test results through the same pipeline |
 
-The ground rules, the state directory contract, the size classes and the agent roster live in `skills/implement/PIPELINE.md`. Every phase skill can also be invoked on its own.
+The ground rules, the rounds, the state directory contract (what tooling can read from a run: *What the run records*), the size classes and the agent roster live in `skills/implement/PIPELINE.md`. Every phase skill can also be invoked on its own.
 
 ## Nothing project-specific lives here
 
@@ -69,4 +69,4 @@ version string in the manifests changes, so pushing commits alone reaches nobody
 
 ## State directory
 
-Each run writes to `<project root>/.claude/implement/<slug>/` (spec, contracts, plan, tests, review, evidence, PR record). It is meant to stay out of git; the pipeline adds it to `.git/info/exclude` unless the project docs say the state is committed.
+Each run writes to `<project root>/.claude/implement/<slug>/` (spec, coverage, contracts, plan, tests, review, evidence, PR record). It is meant to stay out of git; the pipeline adds it to `.git/info/exclude` unless the project docs say the state is committed.

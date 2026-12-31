@@ -58,7 +58,7 @@ export async function mergedInfo(root, slug, branchFact) {
 export const PHASES = [
   [0, 'Project knowledge'], [1, 'Intake'], [2, 'Specification'], [3, 'Design'],
   [4, 'Technical plan'], [5, 'Plan review'], [6, 'Tests first'], [7, 'Build'],
-  [8, 'Code review'], [9, 'Verification'], [10, 'PR decision'], [11, 'Deliver'],
+  [8, 'Review'], [9, 'Evidence'], [10, 'Pull request'], [11, 'Final checks'],
 ];
 
 export const DOCUMENTS = [

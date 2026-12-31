@@ -6,6 +6,7 @@
 #   satelles.sh artefact <kind> <options…>       run `satelles artefact … --vastleggen <file>` (docs/artefacts.md of Satelles)
 #   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
 #   satelles.sh check <intent|plan|review> <file> <options…>  check a file without recording it (satelles-check.mjs)
+#   satelles.sh map <repo>                       print the architecture map of a repository for the planner (satelles-map.mjs)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
 #   satelles.sh review <review.json> <options…> [--maat <size>]  record the pipeline's review file (review-artefact.mjs record,
 #                                                then artefact review); the size lets Satelles start its second opinion at M and L
@@ -89,6 +90,10 @@ case "$cmd" in
   check)
     exec "$NODE" "$HERE/satelles-check.mjs" "$DIR/src/extractor/cli/satelles.ts" "$@"
     ;;
+  map)
+    [ $# -eq 1 ] || { echo "usage: satelles.sh map <repo>" >&2; exit 2; }
+    exec "$NODE" "$HERE/satelles-map.mjs" "${SATELLES_HOME:-$DIR}" "$1"
+    ;;
   plan-sentences)
     [ $# -eq 1 ] || { echo "usage: satelles.sh plan-sentences <state dir>" >&2; exit 2; }
     run=$(cd "$1" && pwd) || exit 2
@@ -116,7 +121,7 @@ case "$cmd" in
       args+=("$1")
       shift
     done
-    # The triage's S-presentational and a feedback round's XS are S to Satelles.
+    # A feedback round's XS is S to Satelles; so is S-presentational of a run from before that class was dropped.
     case $size in
       '') ;;
       [Mm]) size=M ;;
@@ -170,7 +175,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac

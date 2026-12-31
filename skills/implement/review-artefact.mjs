@@ -9,7 +9,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const PIPELINE_ONLY = ['blocking', 'by', 'decision'];
+export const PIPELINE_ONLY = ['blocking', 'by', 'decision', 'round'];
 
 const fail = (message) => {
   process.stderr.write(`review-artefact: ${message}\n`);
@@ -27,6 +27,14 @@ const readJson = (file) => {
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const idOf = (f) => `${f.category}|${f.codeRefs?.[0]?.path ?? ''}|${f.slug}`;
+
+function intentProblems(intent) {
+  if (!Array.isArray(intent)) return ['$.intent: must be an array of { ac, covered, where }'];
+  return intent.flatMap((row, i) => [
+    ...(row?.ac ? [] : [`$.intent[${i}].ac: missing`]),
+    ...(typeof row?.covered === 'boolean' ? [] : [`$.intent[${i}].covered: missing; needs true or false`]),
+  ]);
+}
 
 export function problemsOf(review) {
   if (!Array.isArray(review?.findings)) return ['$.findings: missing; must be an array of findings'];
@@ -47,6 +55,7 @@ export function problemsOf(review) {
     seen.add(f.slug);
     if (typeof f.blocking !== 'boolean') problems.push(`${at}.blocking: missing; finding ${name} needs true or false`);
   });
+  if (review.intent !== undefined) problems.push(...intentProblems(review.intent));
   return problems;
 }
 
@@ -88,19 +97,35 @@ function status(f) {
   return 'open';
 }
 
+/** The intent part of the review holds the findings of category intent, the code part all others. */
+const partOf = (f) => (f.category === 'intent' ? 'intent' : 'code');
+
+const intentLines = (intent) => [
+  '## On the intent',
+  '',
+  '| AC | Covered | Where |',
+  '|---|---|---|',
+  ...intent.map((row) => `| ${cell(row.ac)} | ${row.covered ? 'yes' : 'no'} | ${cell(row.where)} |`),
+  '',
+];
+
 function md(input) {
   const findings = findingsOf(input);
+  const intent = readJson(input).intent ?? [];
   const lines = [
     '# Review',
     '',
     `View of \`satelles/review.json\`; edit that file, not this one.`,
     '',
-    '| # | Id | Blocking | By | Status | Finding |',
-    '|---|---|---|---|---|---|',
+    ...(intent.length ? intentLines(intent) : []),
+    '## Findings',
+    '',
+    '| # | Part | Round | Severity | By | Status | Finding | Id |',
+    '|---|---|---|---|---|---|---|---|',
     ...findings.map((f, i) => {
       const ref = f.codeRefs[0];
       const where = `${ref.path}:${ref.startLine}${ref.endLine !== ref.startLine ? `-${ref.endLine}` : ''}`;
-      return `| ${i + 1} | \`${cell(idOf(f))}\` | ${f.blocking ? 'yes' : 'no'} | ${cell(f.by)} | ${cell(status(f))} | ${cell(f.title)} (${cell(where)}, ${f.relation}) |`;
+      return `| ${i + 1} | ${partOf(f)} | ${f.round ?? 1} | ${f.blocking ? 'blocking' : 'non-blocking'} | ${cell(f.by)} | ${cell(status(f))} | ${cell(f.title)} (${cell(where)}, ${f.relation}) | \`${cell(idOf(f))}\` |`;
     }),
   ];
   const open = findings.filter((f) => !f.resolved && !f.decision);
