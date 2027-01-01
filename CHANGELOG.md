@@ -141,6 +141,10 @@ All notable changes to the implement pipeline are recorded here. The format foll
   script's map instead of the whole file.
 - implement-build starts the agent watcher together with the briefs.
 
+### Fixed
+- `satelles.sh change` and `feedback` find the project again now that Satelles' `/open` redirects to `/review`; until
+  this fix the head model of a pipeline PR was not updated.
+
 ## [1.2.0] - 2026-10-05
 
 ### Added

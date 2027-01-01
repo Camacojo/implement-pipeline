@@ -55,15 +55,21 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 # Sets PROJECT and NUMBER from the server's /open redirect for a PR/MR url.
 change_of() {
-  local enc to hash rest
+  local enc to found
   enc=$("$NODE" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$1")
   to=$(curl -sS -m 10 -o /dev/null -w '%{redirect_url}' "$URL/open?url=$enc") \
     || { echo "satelles: no server at $URL" >&2; exit 1; }
-  hash=${to#*#}
-  PROJECT=${hash%%@*}
-  rest=${hash#*@}
-  NUMBER=${rest%%[!0-9]*}
-  if [ "$hash" = "$to" ] || [ -z "$PROJECT" ] || [ -z "$NUMBER" ]; then
+  # /review?project=<id>&number=<n>; an older Satelles redirects to /#<id>@<n>/…
+  found=$("$NODE" -e '
+    const to = URL.canParse(process.argv[1]) ? new URL(process.argv[1]) : null;
+    const old = /^#([^@]+)@(\d+)/.exec(to?.hash ?? "");
+    const project = to?.searchParams.get("project") ?? old?.[1];
+    const number = to?.searchParams.get("number") ?? old?.[2];
+    if (project && /^\d+$/.test(number ?? "")) process.stdout.write(`${number} ${project}`);
+  ' "$to")
+  NUMBER=${found%% *}
+  PROJECT=${found#* }
+  if [ -z "$found" ]; then
     echo "satelles: no single project at $URL for $1" >&2
     exit 1
   fi
