@@ -5,6 +5,8 @@
 #   satelles.sh dir                              print the Satelles checkout
 #   satelles.sh artefact <kind> <options…>       run `satelles artefact … --vastleggen <file>` (docs/artefacts.md of Satelles)
 #   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
+#   satelles.sh parts --repo <repo> --base <ref> --head <ref>  print the parts of the map the diff touches, for the part
+#                                                notes (an older Satelles: exit 3)
 #   satelles.sh check <intent|plan|review> <file> <options…>  check a file without recording it (satelles-check.mjs)
 #   satelles.sh map <repo>                       print the architecture map of a repository for the planner (satelles-map.mjs)
 #   satelles.sh early <intent|review> <file> <options…>  record it for the run, before there is a diff; again after every change
@@ -89,6 +91,18 @@ case "$cmd" in
       *) echo "satelles: artefact needs --vastleggen <file>; the pipeline only records" >&2; exit 2 ;;
     esac
     exec "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact "$@"
+    ;;
+  parts)
+    err=$(mktemp)
+    "$NODE" "$DIR/src/extractor/cli/satelles.ts" artefact parts "$@" 2>"$err"
+    rc=$?
+    if [ $rc -eq 2 ] && grep -q 'unknown kind parts' "$err"; then
+      rm -f "$err"
+      none "$DIR has no parts command (update the Satelles checkout)"
+    fi
+    cat "$err" >&2
+    rm -f "$err"
+    exit $rc
     ;;
   check)
     exec "$NODE" "$HERE/satelles-check.mjs" "$DIR/src/extractor/cli/satelles.ts" "$@"
@@ -181,7 +195,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | early <intent|review> <file> … | link <intent|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | parts --repo <repo> --base <ref> --head <ref> | check <intent|plan|review> <file> … | early <intent|review> <file> … | link <intent|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac

@@ -6,6 +6,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- Part notes in Satelles (PIPELINE.md → *Satelles*, *Part notes*): `satelles.sh parts` prints the parts of the map the
+  diff touches, and once the head model is updated the run records one line per part, so the PR shows every part
+  described, new ones included. With an older Satelles the run records the file notes alone.
 - Provider sheets (`skills/implement/providers/claude.md`, `codex.md`; PIPELINE.md → *Providers*): the rules no longer
   name a model or a tool. They use three strengths (light, standard, strong), roles and named actions; the sheet of the
   provider says which model and tool that is, and what replaces what it lacks. Phases, files, checkpoints,
