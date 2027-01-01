@@ -59,7 +59,7 @@ change_of() {
   enc=$("$NODE" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$1")
   to=$(curl -sS -m 10 -o /dev/null -w '%{redirect_url}' "$URL/open?url=$enc") \
     || { echo "satelles: no server at $URL" >&2; exit 1; }
-  # /review?project=<id>&number=<n>; an older Satelles redirects to /#<id>@<n>/…
+  # /review?project=<id>&number=<n>, or /#<id>@<n>… for a project without a model and from an older Satelles.
   found=$("$NODE" -e '
     const to = URL.canParse(process.argv[1]) ? new URL(process.argv[1]) : null;
     const old = /^#([^@]+)@(\d+)/.exec(to?.hash ?? "");
