@@ -12,6 +12,9 @@ All notable changes to the implement pipeline are recorded here. The format foll
   who reviews and merge rules are unchanged. New: an independent code review is never replaced by the author's own
   reading (without one the PR stays a draft and the user decides), and a plan review that was not independent is said
   so. Paco mode is recognised by `PACO_GESPREK` instead of a tool name.
+- The plan's block sentences come from the planner (PIPELINE.md → *Satelles*, *Plan*): at M and L it writes one sentence
+  per touched block after the check and records the plan with `satelles.sh early plan`, before the checkpoint and again
+  after every change. The server is asked to write them only when the file has none, as with an older Satelles.
 - Intent and review in Satelles before there is a diff (PIPELINE.md → *Satelles*, *Early* and *Link*): `satelles.sh early
   <intent|review>` records them for the run right after they are written and after every change, `satelles.sh link` ties
   the latest version to the diff of the commit before the push. An older Satelles skips the first and records with the

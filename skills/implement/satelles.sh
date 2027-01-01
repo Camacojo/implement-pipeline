@@ -7,7 +7,8 @@
 #   satelles.sh artefact review <options…> --motor codex [--pr <n>]  Codex's second opinion on the stored review (waits)
 #   satelles.sh check <intent|plan|review> <file> <options…>  check a file without recording it (satelles-check.mjs)
 #   satelles.sh map <repo>                       print the architecture map of a repository for the planner (satelles-map.mjs)
-#   satelles.sh early <intent|review> <file> <options…>  record it for the run, before there is a diff; again after every change
+#   satelles.sh early <intent|plan|review> <file> <options…>  record it for the run, before there is a diff; again after every change
+#                                                (plan: --run and --ronde only; asks for the block sentences it lacks)
 #   satelles.sh link <intent|review> <file> <options…> --head <ref>  record the latest file and link it to the diff of that
 #                                                commit (satelles-run.mjs; an older Satelles records it for the diff)
 #   satelles.sh plan-sentences <state dir>       ask the running server to derive the plan's block sentences
@@ -181,7 +182,7 @@ case "$cmd" in
     cd "$DIR" && exec "$NODE" src/extractor/cli/change.ts "$PROJECT" "$NUMBER" --model
     ;;
   *)
-    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | early <intent|review> <file> … | link <intent|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
+    echo "usage: satelles.sh dir | artefact <kind> … | check <intent|plan|review> <file> … | early <intent|plan|review> <file> … | link <intent|review> <file> … | review <review.json> … | review-md <review.json> | feedback <PR/MR url> [review.json] [--sinds <date>] | map <repo> | plan-sentences <state dir> | change <PR/MR url>" >&2
     exit 2
     ;;
 esac
