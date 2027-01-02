@@ -6,6 +6,13 @@ All notable changes to the implement pipeline are recorded here. The format foll
 ## [Unreleased]
 
 ### Added
+- More that the code reviewer looks for (`implement-review` Phase 8, part 2): failures that stay silent (part C), the
+  history of removed code (part D), missing tests rated by damage (part E), lasting consequences listed for the PR (part
+  F), and, only when the change touches it, security with a written attack (part G) and performance (part H). The
+  reviewer counts the callers of changed names itself, names code smells as a judgement call and flags comments the
+  change made untrue. Findings of part 2 carry a certainty; a non-blocking one is reported from 80, a blocking one below
+  that is reported as unverified and settled by the orchestrator. Every review delivers an account of what was read and
+  what could not be verified (`review-account.md`).
 - Part notes in Satelles (PIPELINE.md → *Satelles*, *Part notes*): `satelles.sh parts` prints the parts of the map the
   diff touches, and once the head model is updated the run records one line per part, so the PR shows every part
   described, new ones included. With an older Satelles the run records the file notes alone.
@@ -110,6 +117,7 @@ All notable changes to the implement pipeline are recorded here. The format foll
 - The question whether the PR may be opened.
 
 ### Changed
+- Removing a validation or a guard on behaviour or data is never visible work (PIPELINE.md → *Who reviews*).
 - Phase 10 is the pull request and phase 11 the final checks and hand-over; the table keeps its twelve rows.
 - Heavy checks (long walkthroughs, slow or queued suites, what the project requires before a merge) run only on the last
   commit, in phase 11. Phase 9 runs only the part that shows the criteria.
