@@ -123,7 +123,7 @@ The kind belongs to the **repository the PR goes to**. With several repositories
 - calculates, stores, sends, schedules or deletes something, or runs where nobody looks;
 - touches permissions, access, secrets, personal data, costs, a migration, a data contract or concurrency;
 - changes a check, a gate or an approval of the project itself;
-- removes a validation, a guard or a condition, also when it is called a refactor or is two lines long.
+- removes a validation or a guard on behaviour or data, also when it is called a refactor or is two lines long.
 
 In doubt it is not visible work. **Documentation only** means text that no program executes; rules that decide what an agent may do or what must be checked are not documentation only.
 
@@ -162,6 +162,7 @@ State directory: `<project root>/.claude/implement/<slug>/`, `<slug>` = ticket k
 | `plan.md` | Phase 4/5 | Files to change, work packages, risks and edge cases, rollout, verification approach. Prose for humans; it never restates a contract |
 | `tests.md` | Phase 6 | AC→test mapping, proof that each test fails on its assertion, justified setup changes |
 | `review.md` | Phase 8 | The review on the intent and on the code, per round; with Satelles generated from `satelles/review.json` |
+| `review-account.md` | Phase 8 | Per round and review party: what the reviewer read, which parts applied, what it could not verify, and the lasting consequences for the PR body |
 | `evidence/` + `evidence.md` | Phase 9 | Images, videos, test logs; one row per criterion |
 | `pr.md` | Phase 10, completed in 11 | PR/MR URLs, sibling links, ticket actions, timing table |
 | `feedback.md` | round 2 | Feedback items `F-n` with source, classification, decision, resolution |
