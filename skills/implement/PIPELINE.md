@@ -122,7 +122,8 @@ The kind belongs to the **repository the PR goes to**. With several repositories
 
 - calculates, stores, sends, schedules or deletes something, or runs where nobody looks;
 - touches permissions, access, secrets, personal data, costs, a migration, a data contract or concurrency;
-- changes a check, a gate or an approval of the project itself.
+- changes a check, a gate or an approval of the project itself;
+- removes a validation, a guard or a condition, also when it is called a refactor or is two lines long.
 
 In doubt it is not visible work. **Documentation only** means text that no program executes; rules that decide what an agent may do or what must be checked are not documentation only.
 
